@@ -57,6 +57,8 @@ main{padding-block:20px 120px}
 .meta{margin:0 0 4px;font-size:14px;color:var(--soft)}
 .clear{margin:0 0 14px;font-size:15px}
 .clear b{font-weight:700}
+.nono{margin:-6px 0 14px;font-size:15px;color:var(--soft);border-left:3px solid var(--line);padding-left:10px}
+.tip{margin:-6px 0 14px;font-size:14px;color:var(--soft)}
 .hint{background:var(--paper);border-radius:12px;padding:12px 14px;margin:0 0 16px}
 .quiet{background:var(--sky);border-radius:12px;padding:12px 14px;margin:16px 0}
 .quiet p{margin:0 0 8px}
@@ -105,13 +107,26 @@ summary{cursor:pointer;color:var(--soft);font-size:15px;min-height:44px;display:
 @media (min-width:700px){.top-in{grid-template-columns:112px minmax(0,1fr)}.lantern{width:112px;height:150px}}
 @media print{
   @page{size:A4;margin:14mm}
+  :root,:root[data-theme]{color-scheme:light;--ink:#111;--soft:#444;--line:#999}
   body{background:#fff;color:#111;font-size:11pt;word-break:auto-phrase}
   body>*:not(#print){display:none!important}
   #print{display:block}
   #print h2{font-size:16pt;margin:0 0 2mm}
-  #print h3{font-size:12pt;margin:5mm 0 1mm}
+  #print h3{font-size:12pt;margin:5mm 0 1mm;break-after:avoid}
+  #print .small{font-size:9pt;color:#444}
   #print .tbl{font-size:10.5pt}
   #print .tbl th{color:#444}
+  #print .tbl th,#print .tbl td{border-color:#999;padding:1.6mm 1.4mm}
+  #print tr{break-inside:avoid}
+  #print .qs td{font-size:10pt}
+  #print .qs,#print .dgt,#print .log{table-layout:fixed}
+  #print .blk{break-inside:avoid}
+  #print .ck{width:7mm;text-align:center;font-size:12pt}
+  #print .flow{margin:1mm 0 0;padding-left:6mm;font-size:10pt}
+  #print .flow li{margin:.8mm 0}
+  #print .lamps{font-weight:400;letter-spacing:1mm;font-size:12pt}
+  #print .log td{height:9mm}
+  #print .log td.opt{font-size:9pt;color:#444}
   #print .memo{border-bottom:.3mm solid #777;height:9mm}
   #print .ticket{border:.4mm dashed #777;padding:6mm;width:95mm}
   #print .ticket svg{width:42mm;height:42mm}
@@ -1423,13 +1438,19 @@ module.exports = QRCode;
 window.QRLib = { QRCode: req('./index'), ECL: req('./QRErrorCorrectLevel') }; })();</script>
 <script>
 {
-/* ---------- シナリオ（廃業／0円決算）。文面は仮。六花のクエスト・ロードマップに合わせて直す ---------- */
+/* ---------- シナリオ（廃業／0円決算）。六花精算クエストのステージ表（2026-11-30）に合わせた文面。個人の固有名は入れない ---------- */
 const SC = {
-  id: 'haigyo', ver: '2026-12-02a', name: '廃業・0円決算',
+  id: 'haigyo', ver: '2026-12-02b', name: '廃業・0円決算',
   dungeons: [
-    {id: 'D1', t: '届出の写し'}, {id: 'D2', t: '申告の控え（1年目）'}, {id: 'D3', t: '申告の控え（2年目）'},
-    {id: 'D4', t: '通帳・支援金の入金記録'}, {id: 'D5', t: '税務署・役場からの通知'}, {id: 'D6', t: '口座'},
-    {id: 'D7', t: '印鑑・領収書類'}, {id: 'D8', t: 'PC本体'}, {id: 'D9', t: '付属品・その他'}
+    {id: 'D1', t: '届出の写し'},
+    {id: 'D2', t: '申告・決算の控え（1年目）'},
+    {id: 'D3', t: '申告・決算の控え（2年目）', h: '無いと確定しても、クリア'},
+    {id: 'D4', t: '支援金の入金記録（通帳）'},
+    {id: 'D5', t: '税務署・役場からの通知類', h: '封筒の外側だけ見る'},
+    {id: 'D6', t: '事業の名義の口座'},
+    {id: 'D7', t: '印鑑・領収書類'},
+    {id: 'D8', t: 'PC本体', h: '電源は入れない'},
+    {id: 'D9', t: '電源・ケーブル・付属品／その他', h: '最後に回してよい'}
   ],
   ask: [
     '今の届出の状態（開業届・廃業届）を、どう確かめればよいか',
@@ -1441,49 +1462,49 @@ const SC = {
     '期限の確認（過ぎているものがあれば、その扱い）'
   ],
   classes: [
-    {n: 1, t: '装備', m: [
-      {id: '1-1', n: ['中が見えない袋（紙袋か箱）を3つと、油性ペンを1本、1か所に集める', 10, '1か所にそろった'], s: ['袋を1つだけ用意する', 3, '1つ用意した'], x: ['袋を置く場所を決める', 1, '場所を決めた']},
+    {n: 1, t: '装備', st: 'Stage 0', m: [
+      {id: '1-1', no: '書類のある部屋には入らない', n: ['大きめの袋か箱を1つ、ラベル用紙、マジック、タイマーを、ふだんいる部屋に用意する', 10, '装備がそろった'], s: ['袋か箱を1つだけ用意する', 3, '1つ用意した'], x: ['装備を置く場所を決める', 1, '場所を決めた']},
       {id: '1-2', n: ['効く回路を1つ決める（体をゆるめる・音楽・写真や会話・自分の回路）', 5, '1つ決めた'], s: ['回路の候補を1つ思い浮かべる', 2, '思い浮かべた'], x: ['抜くカードを手元に置く', 1, '手元に置いた']},
-      {id: '1-3', n: ['このページをホーム画面に追加する', 3, 'ホーム画面にアイコンができた'], s: ['このページをブックマークする', 1, 'ブックマークした'], x: ['ホーム画面のどこに置くか決める', 1, '決めた']}
+      {id: '1-3', tip: 'iPhoneでは、ホーム画面から開くと記録が別になります。先にメニューの「セーブ券」で文字をコピーしておくと、貼りつけて戻せます。', n: ['このページをホーム画面に追加する', 3, 'ホーム画面にアイコンができた'], s: ['このページをブックマークする', 1, 'ブックマークした'], x: ['ホーム画面のどこに置くか決める', 1, '決めた']}
     ]},
-    {n: 2, t: '偵察（見るだけ）', m: [
-      {id: '2-1', n: ['書類がありそうな部屋のドアを開けて、どこに何があるかを見るだけ（触らない）', 5, '見て、ドアを閉めた'], s: ['ドアの前まで行って、戻る', 2, '行って戻った'], x: ['部屋の場所を思い浮かべる', 1, '思い浮かべた']},
+    {n: 2, t: '偵察（見るだけ）', st: 'Stage 1', m: [
+      {id: '2-1', no: '物に触らない・探さない', n: ['日中に部屋のドアを開けて、PCと書類の束の位置だけを目で確かめ、ドアを閉める', 3, '位置が見えた（見えなくても、ドアを開けたらクリア）'], s: ['ドアの前まで行って、戻る', 2, '行って戻った'], x: ['部屋のドアを、離れたところから見る', 1, '見た']},
       {id: '2-2', inv: true, n: ['見えた物の場所を、棚卸しの置き場所メモに1行書く', 5, '1行書いた'], s: ['場所を1語だけ書く', 2, '1語書いた'], x: ['棚卸しの画面を開くだけ', 1, '開いた']}
     ]},
-    {n: 3, t: '回収（見ないで出す）', m: [
-      {id: '3-1', dg: 'D8', n: ['PCなどの機器を、中を見ないで袋に入れ、部屋から出す', 10, '部屋の外に出した'], s: ['袋を部屋の入口まで持っていく', 3, '入口に置いた'], x: ['袋を手に持ってみる', 1, '持ってみた']},
-      {id: '3-2', n: ['書類の束を、中を読まずに袋に入れて、部屋から出す', 15, '部屋の外に出した'], s: ['束を1つだけ袋に入れる', 5, '1つ入れた'], x: ['袋の口を開けておく', 1, '開けた']},
-      {id: '3-3', dg: 'D9', n: ['残りの付属品（充電器・ケーブル・印鑑など）を袋に入れて出す', 10, '部屋の外に出した'], s: ['1つだけ袋に入れる', 3, '1つ入れた'], x: ['どこにあるかを見るだけ', 1, '見た']}
+    {n: 3, t: '回収（見ないで出す）', st: 'Stage 2', m: [
+      {id: '3-1', dg: 'D8', no: '中身を開く・読む・電源を入れる', n: ['タイマーを10分にして、袋か箱を持って入り、PCと書類を中を見ないでそのまま入れて出る', 10, '袋か箱が部屋の外に出た'], s: ['PCか書類の束の、どちらか1つだけ入れて出る', 5, '1つ外に出た'], x: ['袋か箱を、部屋の入口に置いてくる', 1, '置いた']},
+      {id: '3-2', no: '中身を開く・読む', n: ['まとめて出せなかった物を、ダンジョン1つ分だけ、見ないで出す', 5, '1つ外に出た'], s: ['1つだけ袋に入れる', 3, '1つ入れた'], x: ['どこにあるかを見るだけ', 1, '見た']},
+      {id: '3-3', dg: 'D9', no: '電源を入れない', n: ['電源・ケーブルなどの付属品を袋に入れて出す（最後でよい）', 10, '外に出た'], s: ['1つだけ袋に入れる', 3, '1つ入れた'], x: ['どこにあるかを見るだけ', 1, '見た']}
     ]},
-    {n: 4, t: '封印と外側の仕分け', m: [
-      {id: '4-1', n: ['袋の口を閉じて、外側に中身の目安（書類・機器・その他）を書く', 5, '書いた'], s: ['袋の口を閉じるだけ', 1, '閉じた'], x: ['袋を目に入らない場所へ置く', 1, '置いた']},
-      {id: '4-2', dg: 'D5', n: ['封筒の外側（差出人・表書き）だけを見て、税務署／役場・銀行／その他の3つに分ける（中は読まない）', 15, '3つに分けた'], s: ['封筒を5通だけ分ける', 5, '5通分けた'], x: ['分ける3つの袋に名前を書く', 2, '書いた']},
-      {id: '4-3', inv: true, n: ['分けた袋を見ながら、棚卸しのD1〜D9に「あり」を付ける', 10, '「あり」を付けた'], s: ['1つだけ「あり」を付ける', 3, '1つ付けた'], x: ['棚卸しの画面を開くだけ', 1, '開いた']}
+    {n: 4, t: '封印と外側の仕分け', st: 'Stage 3〜4', m: [
+      {id: '4-1', no: 'その日のうちに開けない', n: ['回収した物を安全な場所に置き、「回収済・開けるのは次のステージ」とラベルを貼って閉じる', 5, '封印した箱が安全な場所にある'], s: ['袋か箱の口を閉じるだけ', 1, '閉じた'], x: ['ラベルに書く言葉を決める', 1, '決めた']},
+      {id: '4-2', dg: 'D5', no: '本文を読む・思い出す作業をしない', n: ['別の日に箱を開け、表紙・封筒の宛名だけを見て、税務署／役場・銀行／その他に分ける', 15, '分けられた'], s: ['封筒を5通だけ分ける', 5, '5通分けた'], x: ['分ける3つの袋に名前を書く', 2, '書いた']},
+      {id: '4-3', inv: true, no: '本文を読まない', n: ['分けた物を見ながら、棚卸しのD1〜D9に「あり」「なし」を付ける', 10, '1つでも決まった'], s: ['1つだけ決める', 3, '1つ決めた'], x: ['棚卸しの画面を開くだけ', 1, '開いた']}
     ]},
-    {n: 5, t: '棚卸しの確定', m: [
-      {id: '5-1', rep: true, inv: true, n: ['棚卸しの「未確認」を1つ見て、「あり」か「なし」に決める', 10, '1つ決めた'], s: ['「なし」と決められそうなものを1つ選ぶ', 3, '1つ選んだ'], x: ['棚卸しの画面を開くだけ', 1, '開いた']},
+    {n: 5, t: '棚卸しの確定', st: 'Stage 4', m: [
+      {id: '5-1', rep: true, inv: true, no: '本文を読まない', n: ['棚卸しの「未確認」を1つ、外側だけ見て「あり」か「なし」に決める', 10, '1つ決めた'], s: ['「なし」と決められそうなものを1つ選ぶ', 3, '1つ選んだ'], x: ['棚卸しの画面を開くだけ', 1, '開いた']},
       {id: '5-2', inv: true, n: ['「あり」の物の置き場所メモを、1つずつ書く', 10, 'メモを書いた'], s: ['1つだけ書く', 3, '1つ書いた'], x: ['メモ欄を開くだけ', 1, '開いた']}
     ]},
-    {n: 6, t: '相談パックと専門家アポ', m: [
-      {id: '6-1', pack: true, n: ['相談パックを開いて、確かめたいことを見直す（足したいことは1行足す）', 10, '見直した'], s: ['確かめたいことを1つ読む', 3, '読んだ'], x: ['相談パックを開くだけ', 1, '開いた']},
-      {id: '6-2', n: ['相談先に連絡して、相談の日を決める', 10, '日が決まった'], s: ['相談先の連絡先を調べてメモする', 5, 'メモした'], x: ['相談先の名前を思い浮かべる', 1, '思い浮かべた']},
+    {n: 6, t: '相談パックと専門家アポ', st: 'Stage 5〜6', m: [
+      {id: '6-1', pack: true, no: '自分で手順を判断しない（決めるのは専門家）', n: ['棚卸し表から相談パックを作る（確かめたいことを見直す）', 10, '相談パックができた'], s: ['確かめたいことを1つ読む', 3, '読んだ'], x: ['相談パックを開くだけ', 1, '開いた']},
+      {id: '6-2', no: '予定の重い週に詰め込まない', n: ['相談先に連絡して、相談の日を決める', 10, '日が決まった'], s: ['相談先の連絡先を調べてメモする', 5, 'メモした'], x: ['相談先の名前を思い浮かべる', 1, '思い浮かべた']},
       {id: '6-3', pack: true, n: ['相談パックを印刷する（コンビニ印刷でも）', 15, '紙になった'], s: ['相談パックをPDFにして保存する', 5, '保存した'], x: ['印刷のしかたを見るだけ', 1, '見た']}
     ]},
-    {n: 7, t: '手順の確定（専門家の席）', m: [
-      {id: '7-1', n: ['相談に行き、相談パックのメモ欄に、聞いたことを書く', 60, '相談した'], s: ['相談の日の持ち物をそろえる', 10, 'そろえた'], x: ['相談の日を確かめる', 1, '確かめた']},
+    {n: 7, t: '手順の確定（専門家の席）', st: 'Stage 6', m: [
+      {id: '7-1', no: '自分で手順を判断しない', n: ['相談パックを持って相談し、今の状態と0円決算の手順を確かめる', 60, '手順が確定した'], s: ['相談の日の持ち物をそろえる', 10, 'そろえた'], x: ['相談の日を確かめる', 1, '確かめた']},
       {id: '7-2', map: true, n: ['聞いた手順と締切を、地図に1行ずつ入れる', 10, '入れた'], s: ['手順か締切を1つだけ入れる', 3, '1つ入れた'], x: ['メモを読み返す', 2, '読み返した']}
     ]},
-    {n: 8, t: '書類作成', m: [
-      {id: '8-1', n: ['専門家に言われた書類を、聞いた手順のとおりに書く', 30, '書けた'], s: ['名前と住所の欄だけ書く', 10, '書いた'], x: ['書類を机に出す', 1, '出した']}
+    {n: 8, t: '書類作成', st: 'Stage 7', m: [
+      {id: '8-1', n: ['確かめた手順どおりの下書きを用意して、自分で確かめる（下書きは手伝ってもらってよい）', 30, '下書きがそろった'], s: ['名前と住所の欄だけ確かめる', 10, '確かめた'], x: ['下書きを机に出す', 1, '出した']}
     ]},
-    {n: 9, t: '提出と完了の反映', m: [
-      {id: '9-1', gate: true, n: ['自分で提出する（窓口・郵送・e-Taxのどれか）。出せたら「自分で出した」を押す', 30, '自分で出した'], s: ['出す方法（窓口・郵送・e-Tax）を決める', 5, '決めた'], x: ['提出先を確かめる', 2, '確かめた']}
+    {n: 9, t: '提出と完了の反映', st: 'BOSS', m: [
+      {id: '9-1', gate: true, n: ['自分で提出して、控えを受け取る（窓口・郵送・e-Taxのどれか）。出せたら「自分で出した」を押す', 30, '控えが手元にある'], s: ['出す方法（窓口・郵送・e-Tax）を決める', 5, '決めた'], x: ['提出先を確かめる', 2, '確かめた']}
     ]}
   ]
 };
 const DGS = SC.dungeons;
 const DG_S = {u: '未確認', y: 'あり', n: 'なし'};
-const CR = {n: 1, s: 0.5, x: 0};
+const CR = {n: 1, s: 1, x: 0.5};  /* 1段小さくても1つ出せたらクリア（ロードマップ「経験値の考え方」）。最小は2回で灯り1つ */
 const Q = [
   {t: '① 心と体の調子に、ムラはありますか？', o: ['ない（いつもどおり）', 'ある']},
   {t: '② 疲れや、理不尽の熱が残っていますか？', o: ['残っていない', '残っている']},
@@ -1491,7 +1512,7 @@ const Q = [
 ];
 const HEAT = ['怒り', '恐怖', '理不尽'];
 const CH = [
-  {k: 'body', t: '体をゆるめる', h: '肩をぐっと上げて、ストンと落とす。これを3回。'},
+  {k: 'body', t: '体をゆるめる', h: '横になる・温かい飲み物・お風呂のどれか1つ。すぐにできないときは、肩をぐっと上げて、ストンと落とす（3回）。'},
   {k: 'music', t: '音楽を体で感じる', h: '好きな1曲を、目を閉じて体で聴く。'},
   {k: 'talk', t: '写真を見る・だれかと話す', h: '好きな写真を1枚見るか、だれかと一言だけ話す。'}
 ];
@@ -1526,6 +1547,7 @@ function migrate(d) {
   if ([18, 19, 20, 21, 22, 23].indexOf(d.set.night) < 0) d.set.night = 20;
   if ([3, 7, 14].indexOf(d.set.gap) < 0) d.set.gap = 7;
   if ([0, 7, 14].indexOf(d.set.re) < 0) d.set.re = 7;
+  if ([0, 1].indexOf(d.set.nc) < 0) d.set.nc = 1;
   if (!d.cc || typeof d.cc !== 'object') d.cc = {};
   if (!d.stay || typeof d.stay !== 'object') d.stay = {};
   if (!Array.isArray(d.ev)) d.ev = [];
@@ -1546,6 +1568,7 @@ const now = new Date();
 const today = dayKey(now);
 const hour = now.getHours();
 const isNight = () => hour >= D.set.night || hour < 4;
+const nightMode = () => !!D.set.nc && isNight();  /* 夜は「やった／今日は休んだ」の確認だけ（出撃しない） */
 function day() { if (!D.days[today] || typeof D.days[today] !== 'object') D.days[today] = {}; return D.days[today]; }
 
 if (D.last) {
@@ -1610,7 +1633,8 @@ function gauge(c) {
 }
 
 /* ---------- 画面の状態（記録しない） ---------- */
-let U = {view: 'home', wu: {qi: 0, a: [null, null, null]}, dr: null, prev: null, msg: '', restore: null, confirmWipe: false, back: 'home'};
+const freshU = () => ({view: 'home', wu: {qi: 0, a: [null, null, null]}, dr: null, prev: null, msg: '', restore: null, confirmWipe: false, back: 'home', imq: null, wuNight: false, stopCtx: null, shown: ''});
+let U = freshU();
 
 function decide(a, drained) {
   if (a[1] && !drained) return 'drain';
@@ -1635,44 +1659,97 @@ const chLabel = () => {
 function roadTitle(r) {
   return {normal: '今日は、予定どおりの1歩で', smaller: '今日は、1段小さく', choice: '今日は、3つから選べます', drain: '先に、熱を抜きます', recovery: '今日は回復日にしました'}[r] || '';
 }
+/* その日の結果が決まっているか（クリア・休み・見送り・想像で確認・撤退・回復日・夜の確認） */
+function settled(rec) { return !!(rec.night || rec.pick === 'rest' || rec.road === 'recovery' || (rec.mission && rec.mission.r)); }
+const stageOf = c => c.st ? `（${esc(c.st)}）` : '';
+function tomorrowLine() {
+  if (!nightMode()) return '';
+  const m = pickMission();
+  return m ? `<p class="small" style="margin-top:14px">明日の1歩の予定：「${esc(m.n[0])}」。朝、ウォーミングアップのあとに出ます。</p>` : '';
+}
 function homeHTML() {
-  const rec = day();
+  const rec = day(), nm = nightMode();
+  U.shown = '';
+  if (!rec.road && nm && !U.wuNight) return settled(rec) ? resultHTML(rec) + tomorrowLine() : nightAskHTML(rec);
   if (!rec.road) {
     const q = Q[U.wu.qi];
     return `<p class="badge">まずはウォーミングアップ</p><h2 class="q" tabindex="-1">${q.t}</h2><div class="btns">${q.o.map((o, i) => `<button class="btn" type="button" data-act="ans" data-v="${i}">${o}</button>`).join('')}</div>${U.wu.qi > 0 ? '<button class="link" type="button" data-act="backq">ひとつ前にもどる</button>' : ''}`;
   }
   const top = '<p class="badge">ウォーミングアップ、クリア</p>';
   if (rec.road === 'drain') return top + `<div class="road"><h2 class="q" tabindex="-1">${roadTitle('drain')}</h2><p>5つの段で、ゆっくり。進み具合は、そのままです。</p></div>` + ok('go', 'はじめる');
-  if (rec.road === 'recovery') return top + `<div class="road"><h2 class="q" tabindex="-1">${roadTitle('recovery')}</h2><p>ミッションはお休みです。これも今日の記録です。進み具合は、そのままです。</p></div>` + shelfSuggest(rec, true) + againLink();
+  if (rec.road === 'recovery') return top + recoveryHTML(rec) + shelfSuggest(rec, true) + againLink() + tomorrowLine();
+  if (settled(rec)) return resultHTML(rec) + tomorrowLine();
+  if (nm) return top + nightAskHTML(rec);
   if (rec.road === 'choice' && !rec.pick) {
     return top + `<div class="road"><h2 class="q" tabindex="-1">${roadTitle('choice')}</h2><p>どれを選んでも、今日の記録になります。</p></div>${nightLine()}<div class="btns">
       <button class="btn" type="button" data-act="pick" data-v="min">最小の1歩<small>今日の1歩の、いちばん小さいところだけ</small></button>
       <button class="btn" type="button" data-act="pick" data-v="rest">休む<small>これも今日の記録です</small></button>
       <button class="btn" type="button" data-act="pick" data-v="defer">見送り<small>今日の1歩を棚にしまいます。また出せます</small></button></div>`;
   }
-  if (rec.pick === 'rest') return `<div class="road"><h2 class="q" tabindex="-1">今日は休みにしました</h2><p>休みも、今日の記録に残しました。</p></div>` + shelfSuggest(rec) + againLink();
   const m = todayMission(rec);
   if (!m) return noMissionHTML(rec);
-  const mr = rec.mission && rec.mission.r;
-  if (mr === 'clear') return clearedHTML(rec, m);
-  if (mr === 'rest') return `<div class="road"><h2 class="q" tabindex="-1">今日は休みにしました</h2><p>休みも、今日の記録です。この1歩は、また明日に出てきます。</p></div>` + shelfSuggest(rec) + againLink();
-  if (mr === 'defer') return `<div class="road"><h2 class="q" tabindex="-1">見送りの棚にしまいました</h2><p>見送りも、今日の記録です。出したくなったら、棚からもどせます。</p></div>` + shelfSuggest(rec) + againLink();
   return missionHTML(rec, m);
 }
+function recoveryHTML(rec) {
+  const r = rec.mission && rec.mission.r;
+  const also = r === 'retreat' ? '<p style="margin-top:6px">撤退したことも、今日の出撃として残っています。</p>' : r === 'imagined' ? '<p style="margin-top:6px">想像で確かめたことも、今日の実績として残っています。</p>' : '';
+  return `<div class="road"><h2 class="q" tabindex="-1">${roadTitle('recovery')}</h2><p>ミッションはお休みです。これも今日の記録です。進み具合は、そのままです。</p>${also}</div>`;
+}
+function restHTML(rec) {
+  if (rec.night === 'rest') return `<div class="road"><h2 class="q" tabindex="-1">ランタンを消して、休む日にしました</h2><p>休んだのも、今日の記録です。この1歩は、また明日に出てきます。</p></div>`;
+  return `<div class="road"><h2 class="q" tabindex="-1">今日は休みにしました</h2><p>休みも、今日の記録です。この1歩は、また明日に出てきます。</p></div>`;
+}
+function resultHTML(rec) {
+  const r = rec.mission && rec.mission.r, m = rec.mission && findM(rec.mission.id);
+  if (r === 'clear' && m) return clearedHTML(rec, m);
+  if (r === 'imagined') {
+    const done = rec.mission.dr;
+    return `<div class="road"><h2 class="q" tabindex="-1">想像で、確かめられました</h2><p>熱が出たので、今日は実作業に入りません。想像で確かめたことが、今日の実績です。進み具合は、そのままです。</p></div>` +
+      (done ? '<p class="sub2" style="margin-top:0">抜くところまで、済んでいます。</p>' : '<div class="btns"><button class="btn" type="button" data-act="idrain">熱を抜く<small>5つの段で、ゆっくり。しなくても大丈夫です</small></button></div>') +
+      shelfSuggest(rec) + againLink();
+  }
+  if (r === 'retreat') return `<div class="road"><h2 class="q" tabindex="-1">撤退も、今日の出撃です</h2><p>熱が抜けても、今日はもう出撃しません（1日1出撃）。進み具合は、そのままです。この1歩は、また別の日に出てきます。</p></div>` + shelfSuggest(rec) + againLink();
+  if (r === 'defer') return `<div class="road"><h2 class="q" tabindex="-1">見送りの棚にしまいました</h2><p>見送りも、今日の記録です。出したくなったら、棚からもどせます。</p></div>` + shelfSuggest(rec) + againLink();
+  return restHTML(rec) + shelfSuggest(rec) + againLink();
+}
+/* 夜：出撃はしない。「やった／今日は休んだ」の確認だけ */
+function nightAskHTML(rec) {
+  const assigned = rec.mission && rec.mission.id ? findM(rec.mission.id) : null;
+  const m = assigned || pickMission();
+  let h = (rec.road ? '' : '<p class="badge">夜は確認だけ</p>') + `<div class="road"><h2 class="q" tabindex="-1">今日の1歩は、どうでしたか？</h2><p>どちらを選んでも、今日の記録になります。</p></div>`;
+  if (m) {
+    const c = clsOf(m), sz = (assigned && rec.mission.size) || 'n', it = m[sz] || m.n, gate = m.gate && sz === 'n';
+    h += `<div class="mcard"><p class="meta">今日の1歩・Class ${c.n} ${esc(c.t)}${stageOf(c)}</p><p style="margin:0">${esc(it[0])}</p></div>`;
+    h += `<div class="btns"><button class="btn" type="button" data-act="nyes">${gate ? '自分で出した' : 'やった'}<small>今日の1歩の記録にします</small></button>`;
+  } else h += '<div class="btns">';
+  h += '<button class="btn" type="button" data-act="nrest">今日は休んだ<small>ランタンを消して、休む日として残します</small></button></div>';
+  if (!rec.road) h += '<button class="link" type="button" data-act="wun">ウォーミングアップだけ答える</button>';
+  return h;
+}
 function missionHTML(rec, m) {
-  const c = clsOf(m), sz = (rec.mission && rec.mission.size) || 'n', it = m[sz] || m.n;
+  U.shown = 'mission';
+  const c = clsOf(m), sz = rec.mission.size || 'n', it = m[sz] || m.n;
   const sizeNote = sz === 's' ? '今日は1段小さく。' : sz === 'x' ? '今日は最小の1歩。' : '';
   const gate = m.gate && sz === 'n';
+  const calm = rec.mission.imag === 'calm';
   const extra = (m.inv ? '<button class="btn half" type="button" data-act="nav" data-v="inv">棚卸しを開く</button>' : '') +
     (m.pack ? '<button class="btn half" type="button" data-act="nav" data-v="pack">相談パックを開く</button>' : '') +
     (m.map ? '<button class="btn half" type="button" data-act="nav" data-v="map">地図を開く</button>' : '');
   const already = cleared(c) && D.cls < 9 ? `<p class="small">このクラスの灯りは、そろっています。地図から次のクラスへ進めます。</p>` : '';
-  return `<p class="badge">ウォーミングアップ、クリア</p><div class="mcard"><p class="meta">Class ${c.n} ${esc(c.t)}・約${it[1]}分${sizeNote ? '・' + sizeNote : ''}</p>
-    <h2 class="q" tabindex="-1">${esc(it[0])}</h2><p class="clear">クリアの目安：<b>${esc(it[2])}</b></p>
-    ${extra ? `<div class="btns" style="margin-bottom:12px">${extra}</div>` : ''}
-    <div class="btns"><button class="btn main" type="button" data-act="mdone">${gate ? '自分で出した' : 'できた'}</button>
-    <div class="row2"><button class="btn half" type="button" data-act="mrest">今日は休む</button><button class="btn half" type="button" data-act="mdefer">見送る（棚へ）</button></div></div></div>
+  const side = '<div class="row2"><button class="btn half" type="button" data-act="mrest">今日は休む</button><button class="btn half" type="button" data-act="mdefer">見送る（棚へ）</button></div>';
+  let h = `<p class="badge">${calm ? '想像で確かめました' : 'ウォーミングアップ、クリア'}</p><div class="mcard"><p class="meta">Class ${c.n} ${esc(c.t)}${stageOf(c)}・約${it[1]}分${sizeNote ? '・' + sizeNote : ''}</p>
+    <h2 class="q" tabindex="-1">${esc(it[0])}</h2><p class="clear">クリアの目安：<b>${esc(it[2])}</b></p>${m.no ? `<p class="nono">しないこと：${esc(m.no)}</p>` : ''}${m.tip ? `<p class="tip">${esc(m.tip)}</p>` : ''}`;
+  if (!calm) {
+    h += U.imq === rec.mission.id
+      ? '<div class="quiet"><p><b>体の感じは、どうですか？</b>胸のざわつき・浅い息・昔の場面。どれか1つでも出たら「出た」へ。</p><div class="row2"><button class="btn half" type="button" data-act="icalm">出なかった</button><button class="btn half" type="button" data-act="iheat">出た</button></div></div>'
+      : '<div class="quiet"><p><b>出撃の前に、想像で確かめます。</b>この1歩をやっている場面を、10秒だけ思い浮かべてください。</p><div class="btns"><button class="btn main" type="button" data-act="imag">想像した</button></div></div>';
+    h += `<div class="btns">${side}</div><button class="link" type="button" data-act="already">${gate ? 'もう自分で出した（記録だけする）' : 'もう済んでいる（記録だけする）'}</button></div>`;
+    return h + nightLine() + already;
+  }
+  return h + `${extra ? `<div class="btns" style="margin-bottom:12px">${extra}</div>` : ''}
+    <div class="btns"><button class="btn main" type="button" data-act="mdone">${gate ? '自分で出した' : 'できた'}</button>${side}</div></div>
     ${gate ? '<p class="small">提出はアプリからはできません。窓口・郵送・e-Taxで自分で出したあとに、押してください。</p>' : ''}
+    <p class="small" style="margin-top:8px">途中で熱が上がったら、下の「止める」から撤退できます。撤退も、今日の出撃です。</p>
     ${nightLine()}${already}`;
 }
 function clearedHTML(rec, m) {
@@ -1690,7 +1767,7 @@ function noMissionHTML(rec) {
   if (allShelved) return `<div class="road"><h2 class="q" tabindex="-1">このクラスの1歩は、いま棚で眠っています</h2><p>棚からもどすか、地図から別のクラスを選べます。今日は休むのも、立派な記録です。</p></div><div class="btns"><button class="btn" type="button" data-act="nav" data-v="shelf">見送りの棚を見る</button><button class="btn" type="button" data-act="nav" data-v="map">地図を開く</button><button class="btn" type="button" data-act="pick" data-v="rest">今日は休む</button></div>`;
   return `<div class="road"><h2 class="q" tabindex="-1">このクラスの1歩は、ぜんぶ灯りました</h2><p>次のクラスへ進めます。進むかどうかは、選べます。</p></div><div class="btns">${D.cls < 9 ? `<button class="btn main" type="button" data-act="nextcls">Class ${D.cls + 1} へ進む</button>` : ''}<button class="btn" type="button" data-act="pick" data-v="rest">今日は休む</button></div>`;
 }
-const againLink = () => '<button class="link" type="button" data-act="again">ウォーミングアップに、もう一度こたえる</button>';
+const againLink = () => `<button class="link" type="button" data-act="again">${day().road ? 'ウォーミングアップに、もう一度こたえる' : 'ウォーミングアップだけ答える'}</button>`;
 function shelfSuggest(rec, recovery) {
   if (recovery || isNight() || !D.set.re || !D.shelf.length || rec.road === 'recovery') return '';
   if (U.shelfShown === today) { const it = D.shelf.find(s => s.id === U.shelfItem); return it ? shelfBox(it) : ''; }
@@ -1707,7 +1784,7 @@ function shelfBox(it) {
 /* ---------- 抜くフロー ---------- */
 function drainHTML() {
   const dr = U.dr;
-  if (dr.step === 1) return `<h2 class="q" tabindex="-1">1. 止める・離れる</h2><p class="sub2">いま、止まっています。進み具合は、そのままです。</p>` + ok('d2', '次へ');
+  if (dr.step === 1) return `<h2 class="q" tabindex="-1">1. 止める・離れる</h2><p class="sub2">いま、止まっています。部屋にいたら、ドアを閉めて、安全な場所へ。進み具合は、そのままです。</p>` + ok('d2', '次へ');
   if (dr.step === 2) return `<h2 class="q" tabindex="-1">2. いちばん近いのは？</h2><p class="sub2">1つだけ。考えこまなくて大丈夫です。</p><div class="btns">${HEAT.map((h, i) => `<button class="btn" type="button" data-act="heat" data-v="${i}">${h}</button>`).join('')}</div>`;
   if (dr.step === 3) {
     const own = D.ch.map((n, i) => `<button class="btn" type="button" data-act="ch" data-v="own:${i}">${esc(n)}</button>`).join('');
@@ -1724,10 +1801,16 @@ function drainHTML() {
 }
 function finishDrain(line) {
   const rec = day(), dr = U.dr;
-  const entry = {heat: dr.heat, ch: chLabel(), ok: dr.ok, line: line, dg: dr.dg || null, w: dr.fromStop ? 'stop' : 'wu', at: new Date().toISOString()};
+  const entry = {heat: dr.heat, ch: chLabel(), ok: dr.ok, line: line, dg: dr.dg || null, w: dr.fromStop ? 'stop' : (dr.ctx === 'imag' ? 'imag' : 'wu'), x: dr.ctx || null, at: new Date().toISOString()};
   if (!Array.isArray(rec.drains)) rec.drains = [];
   rec.drains.push(entry);
-  if (!dr.ok) {
+  if (dr.ctx) {
+    /* 出撃中に止めた＝撤退。出撃の前（想像の段階）＝想像で確認。どちらも今日の実績。抜けても再出撃はしない（1日1出撃） */
+    if (rec.mission && !rec.mission.r) rec.mission.r = dr.ctx === 'sortie' ? 'retreat' : 'imagined';
+    if (rec.mission) rec.mission.dr = true;
+    if (!dr.ok) rec.road = 'recovery';
+    U.dr = null; U.prev = null; U.view = 'home';
+  } else if (!dr.ok) {
     rec.road = 'recovery'; U.dr = null; U.prev = null; U.view = 'home';
   } else if (dr.fromStop) {
     dr.step = 9;
@@ -1746,13 +1829,15 @@ function shelfHTML() {
 
 /* ---------- 地図 ---------- */
 function mapHTML() {
-  let h = `<p class="sub2" style="margin-top:0">見たいときだけ開く場所です。今日の1歩は、ホームだけ見れば大丈夫です。灯りは6割でそろいます。</p>`;
+  const to = Math.min(9, D.cls + 4);
+  let h = `<p class="sub2" style="margin-top:0">見たいときだけ開く場所です。今日の1歩は、ホームだけ見れば大丈夫です。灯りは6割でそろいます。</p>
+    <div class="mcard"><p style="margin:0 0 10px">紙のクエストシート（Class ${D.cls}〜${to}）。1日の流れ、各クラスの1歩とクリアの目安・しないこと、9つのダンジョン、記録欄が入ります。</p><button class="btn half" type="button" data-act="printquest">クエストシートを印刷する</button></div>`;
   SC.classes.forEach(c => {
     const now = D.cls === c.n;
     const list = c.n === 5
-      ? DGS.map(g => `<li class="${D.dg[g.id] && D.dg[g.id].s !== 'u' ? 'ok' : ''}">${esc(g.t)}</li>`).join('')
+      ? DGS.map(g => `<li class="${D.dg[g.id] && D.dg[g.id].s && D.dg[g.id].s !== 'u' ? 'ok' : ''}">${esc(g.t)}${g.h ? `（${esc(g.h)}）` : ''}</li>`).join('')
       : c.m.map(m => `<li class="${credit(m.id) >= 1 ? 'ok' : ''}">${esc(m.n[0])}</li>`).join('');
-    h += `<div class="cls${now ? ' now' : ''}"><h3>Class ${c.n} ${esc(c.t)}</h3>${gauge(c)}
+    h += `<div class="cls${now ? ' now' : ''}"><h3>Class ${c.n} ${esc(c.t)}${c.st ? ` <span class="small">${esc(c.st)}</span>` : ''}</h3>${gauge(c)}
       <div style="margin-top:8px">${now ? '<span class="badge" style="margin:0">いまここ</span>' : `<button class="btn half" type="button" data-act="setcls" data-v="${c.n}">このクラスにする</button>`}</div>
       <details><summary>このクラスの1歩を見る</summary><ul>${list}</ul></details></div>`;
   });
@@ -1771,7 +1856,7 @@ function invHTML() {
   let h = `<p class="sub2" style="margin-top:0">外側（表書き・宛名）だけで決めて大丈夫です。中は読まなくていい。「なし」も、決めたことになります。</p><div class="mcard"><p class="meta">Class 5 の灯り（6つでそろいます）</p>${gauge(c5)}</div>`;
   h += DGS.map(g => {
     const st = (D.dg[g.id] && D.dg[g.id].s) || 'u', memo = (D.dg[g.id] && D.dg[g.id].memo) || '';
-    return `<div class="inv"><h3>${g.id} ${esc(g.t)}</h3><div class="seg" role="group" aria-label="${esc(g.t)}">${['u', 'y', 'n'].map(s => `<button type="button" data-act="dg" data-v="${g.id}:${s}" aria-pressed="${st === s}">${DG_S[s]}</button>`).join('')}</div>
+    return `<div class="inv"><h3>${g.id} ${esc(g.t)}</h3>${g.h ? `<p class="small" style="margin:-4px 0 8px">${esc(g.h)}</p>` : ''}<div class="seg" role="group" aria-label="${esc(g.t)}">${['u', 'y', 'n'].map(s => `<button type="button" data-act="dg" data-v="${g.id}:${s}" aria-pressed="${st === s}">${DG_S[s]}</button>`).join('')}</div>
       <label class="fld" for="memo-${g.id}">置き場所メモ</label><input type="text" id="memo-${g.id}" data-memo="${g.id}" maxlength="40" autocomplete="off" value="${esc(memo)}" placeholder="例：青い袋・押し入れ左"></div>`;
   }).join('');
   return h + '<p class="small" style="margin-top:12px">名前や番号は書かなくて大丈夫です。</p>';
@@ -1804,6 +1889,28 @@ function packHTML() {
     <h2 class="q" style="margin-top:22px">できあがり</h2><div class="mcard">${packDoc(false)}</div>
     <div class="btns"><button class="btn main" type="button" data-act="printpack">印刷する</button></div>
     <p class="small" style="margin-top:8px">印刷できないときは、ブラウザのメニューの「共有」から「印刷」を選ぶと、PDFにもできます。</p>`;
+  return h;
+}
+
+/* ---------- 紙のクエストシート（いまのクラスから5つ分） ---------- */
+function questDoc() {
+  const from = D.cls, to = Math.min(9, from + 4);
+  let h = `<h2>クエストシート　${esc(SC.name)}</h2><p class="small">ふらり申告　Class ${from}〜${to}　作成日：${today}　シナリオの版：${esc(SC.ver)}</p>`;
+  h += `<section class="blk"><h3>1日の流れ</h3><ol class="flow">
+    <li><b>ウォーミングアップ</b>：3つの問いに答える。答えたら、今日のひとつめはクリア。</li>
+    <li><b>想像で確かめる</b>：今日の1歩をやっている場面を、10秒だけ思い浮かべる。熱が出たら、今日は実作業に入らない。確かめたことが、今日の実績。</li>
+    <li><b>出撃は1日1つ</b>：日中で、調子が立つ日だけ。夜は「やった／休んだ」を書くだけ。</li>
+    <li><b>熱が上がったら撤退</b>：止める・離れる → いちばん近いもの（怒り・恐怖・理不尽）を1つ → 効く回路で抜く → 体で確かめる → 1行だけ残す。撤退も、今日の出撃。抜けても、その日はもう出撃しない。</li>
+    <li><b>灯りは6割でそろう</b>：1段小さい1歩でも、灯りは1つ（最小の1歩は2回で1つ）。見送りも、クリアと同じ正規の選び方。</li></ol></section>`;
+  for (let n = from; n <= to; n++) {
+    const c = cls(n), k = need(c), p = Math.min(prog(c), k);
+    h += `<section class="blk"><h3>Class ${c.n} ${esc(c.t)}${stageOf(c)}　<span class="lamps" aria-label="灯り ${p}／${k}">${'●'.repeat(p)}${'○'.repeat(k - p)}</span></h3>`;
+    if (c.n === 5) h += '<p class="small">棚卸しで、9つのうち6つが「あり」か「なし」に決まったら、灯りがそろいます（下の表）。</p>';
+    h += `<table class="tbl qs"><colgroup><col style="width:8mm"><col style="width:52%"><col style="width:21%"><col></colgroup><tr><th></th><th>今日の1歩</th><th>クリアの目安</th><th>しないこと</th></tr>${c.m.map(m => `<tr><td class="ck">${isDone(m) ? '◆' : '□'}</td><td>${esc(m.n[0])}（約${m.n[1]}分）<br><span class="small">小さく：${esc(m.s[0])}／最小：${esc(m.x[0])}</span></td><td>${esc(m.n[2])}</td><td>${esc(m.no || '―')}</td></tr>`).join('')}</table></section>`;
+  }
+  h += `<section class="blk"><h3>9つのダンジョン（順番は自由。外側だけ見る）</h3><table class="tbl dgt"><colgroup><col style="width:10mm"><col style="width:44%"><col style="width:24%"><col></colgroup><tr><th></th><th>書類</th><th>あり／なし</th><th>置き場所メモ</th></tr>${DGS.map(g => { const d = D.dg[g.id] || {}, s = d.s || 'u'; return `<tr><td class="nw">${g.id}</td><td>${esc(g.t)}${g.h ? `<br><span class="small">${esc(g.h)}</span>` : ''}</td><td class="nw">${s === 'y' ? '■' : '□'} あり　${s === 'n' ? '■' : '□'} なし</td><td>${esc(d.memo || '')}</td></tr>`; }).join('')}</table></section>`;
+  h += `<section class="blk"><h3>記録（1日1行）</h3><table class="tbl log"><colgroup><col style="width:15%"><col style="width:27%"><col></colgroup><tr><th>日付</th><th>今日の1歩</th><th>どうしたか（○で囲む）</th></tr>${'<tr><td></td><td></td><td class="opt">やった・小さく・最小・休んだ・見送り・撤退・想像で確かめた</td></tr>'.repeat(8)}</table></section>`;
+  h += '<p class="foot">このシートに、名前・番号・金額は入っていません。手順の判断は、専門家の方にお願いします。</p>';
   return h;
 }
 
@@ -1900,6 +2007,7 @@ function restoreHTML() {
 function settingsHTML() {
   const sel = (key, opts, v) => `<select id="set-${key}" data-set="${key}">${opts.map(o => `<option value="${o[0]}"${o[0] === v ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`;
   return `<label class="fld" for="set-night">夜の始まり（ここから朝4時までは、促す文を出しません）</label>${sel('night', [18, 19, 20, 21, 22, 23].map(h => [h, h + '時']), D.set.night)}
+    <label class="fld" for="set-nc">夜に開いたとき</label>${sel('nc', [[1, '確認だけ（やった／今日は休んだ）'], [0, '今日の1歩も出す']], D.set.nc)}
     <label class="fld" for="set-gap">「おかえり」を出すまでの日数</label>${sel('gap', [[3, '3日'], [7, '7日'], [14, '14日']], D.set.gap)}
     <label class="fld" for="set-re">見送りの棚から、もう一度出す間</label>${sel('re', [[7, '7日に1回まで'], [14, '14日に1回まで'], [0, '出さない']], D.set.re)}
     <h2 class="q" style="margin-top:26px">記録を消す</h2>
@@ -1920,7 +2028,11 @@ const TITLES = {menu: 'メニュー', shelf: '見送りの棚', map: '地図', i
 function viewHTML() {
   const v = U.view;
   if (v === 'drain') return drainHTML();
-  if (v === 'stop') return `<h2 class="q" tabindex="-1">止めました</h2><p class="sub2">進み具合は、そのままです。熱が上がっていたら抜く。そうでなければ、離れるだけで大丈夫。</p><div class="btns"><button class="btn" type="button" data-act="stopdrain">熱を抜く</button><button class="btn" type="button" data-act="away">ただ離れる</button></div>`;
+  if (v === 'stop') {
+    const x = U.stopCtx;
+    const say = x === 'sortie' ? '熱が上がっていたら、撤退して抜きます。撤退も、今日の出撃です。' : x === 'pre' ? '想像の段階で熱が出たら、今日は実作業に入りません。それも今日の実績です。' : '熱が上がっていたら抜く。';
+    return `<h2 class="q" tabindex="-1">止めました</h2><p class="sub2">進み具合は、そのままです。${say}そうでなければ、離れるだけで大丈夫。</p><div class="btns"><button class="btn" type="button" data-act="stopdrain">${x === 'sortie' ? '撤退して、熱を抜く' : '熱を抜く'}</button><button class="btn" type="button" data-act="away">ただ離れる</button></div>`;
+  }
   if (v === 'away') return `<h2 class="q" tabindex="-1">またいつでも</h2><p class="sub2">ここで閉じて大丈夫です。</p>` + ok('resume', 'つづきから');
   if (v === 'menu') return menuHTML();
   if (v === 'shelf') return shelfHTML();
@@ -1936,12 +2048,19 @@ function render(focus) {
   const home = U.view === 'home' || U.view === 'drain' || U.view === 'stop' || U.view === 'away';
   $('#top').hidden = !home; $('#sub').hidden = home;
   $('#subT').textContent = TITLES[U.view] || '';
-  const rec = day();
+  const rec = day(), nightAsk = nightMode() && !rec.road && !U.wuNight;
   $('#night').hidden = !(home && isNight());
   $('#back').hidden = !(home && rec.reb);
-  $('#lead').textContent = !rec.road ? 'まずはウォーミングアップ。3つ答えたら、それで今日のひとつめはクリアです。' : rec.road === 'recovery' ? '今日は回復日です。進み具合は、そのままです。' : '今日の1歩は1つだけ。止めたくなったら、いつでも下の「止める」から。';
+  $('#lead').textContent = nightAsk ? '夜は、確認だけの時間です。' : !rec.road ? 'まずはウォーミングアップ。3つ答えたら、それで今日のひとつめはクリアです。' : rec.road === 'recovery' ? '今日は回復日です。進み具合は、そのままです。' : '今日の1歩は1つだけ。止めたくなったら、いつでも下の「止める」から。';
   main.innerHTML = viewHTML();
-  light(U.view === 'home' && !rec.road ? U.wu.qi : 3);
+  /* 灯り：ウォーミングアップの進み。夜に「休んだ」なら、ランタンを消して休む */
+  let lv = 3;
+  if (U.view === 'home') {
+    if (nightMode() && rec.night === 'rest') lv = 0;
+    else if (nightAsk) lv = rec.mission && rec.mission.r === 'clear' ? 3 : 0;
+    else if (!rec.road) lv = U.wu.qi;
+  }
+  light(lv);
   if (U.view === 'save') fillTicket();
   if (focus) { const h = main.querySelector('h2') || $('#subT'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); } window.scrollTo(0, 0); }
 }
@@ -1949,7 +2068,13 @@ function go(view) { U.back = (view === 'home' || U.view === 'home') ? 'home' : (
 
 /* ---------- 操作 ---------- */
 function snapshot() { return {view: U.view, wu: {qi: U.wu.qi, a: U.wu.a.slice()}, dr: U.dr ? Object.assign({}, U.dr) : null}; }
-function currentDg() { const rec = day(); if (U.view !== 'home' || !rec.mission || rec.mission.r) return null; const m = findM(rec.mission.id); return m ? (m.dg || null) : null; }
+function markDone(rec) {
+  const m = findM(rec.mission.id), sz = rec.mission.size || 'n';
+  rec.mission.r = 'clear';
+  if (!m.rep && !(m.gate && sz !== 'n')) { const cur = credit(m.id); D.done[m.id] = {cr: Math.min(1, cur + CR[sz]), at: today}; }
+  const c = clsOf(m); if (cleared(c) && !D.cc[c.n]) D.cc[c.n] = today;
+  save();
+}
 const printWith = html => { $('#print').innerHTML = html; try { window.print(); } catch (e) {} };
 
 async function act(a, v) {
@@ -1964,10 +2089,11 @@ async function act(a, v) {
       save();
     }
   } else if (a === 'backq') { U.wu.qi = Math.max(0, U.wu.qi - 1); }
-  else if (a === 'again') { U.wu = {qi: 0, a: [null, null, null]}; delete rec.road; save(); }
+  else if (a === 'again') { U.wu = {qi: 0, a: [null, null, null]}; U.wuNight = true; delete rec.road; save(); }
+  else if (a === 'wun') { U.wu = {qi: 0, a: [null, null, null]}; U.wuNight = true; }
   else if (a === 'pick') {
     rec.pick = v;
-    if (v === 'defer') { const m = todayMission(rec); if (m) { if (!onShelf(m.id)) D.shelf.push({id: m.id, at: today, last: today}); rec.mission.r = 'defer'; } }
+    if (v === 'defer') { const m = todayMission(rec); if (m && !rec.mission.r) { if (!onShelf(m.id)) D.shelf.push({id: m.id, at: today, last: today}); rec.mission.r = 'defer'; } }
     else if (v === 'min') { if (rec.mission && !rec.mission.r) rec.mission.size = 'x'; }
     else if (v === 'rest') { if (!rec.road) rec.road = 'normal'; }
     save();
@@ -1982,16 +2108,16 @@ async function act(a, v) {
   }
   else if (a === 'okd') { U.dr.ok = v === '1'; U.dr.step = 5; }
   else if (a === 'saveline' || a === 'skipline') { const el = $('#line'); finishDrain(a === 'saveline' && el ? el.value.trim().slice(0, 120) : ''); }
-  else if (a === 'stopdrain') { U.dr = {step: 1, fromStop: true, dg: U.stopDg || null}; U.view = 'drain'; }
+  else if (a === 'stopdrain') { U.dr = {step: 1, fromStop: true, ctx: U.stopCtx || null, dg: U.stopDg || null}; U.view = 'drain'; }
+  else if (a === 'idrain') { const m = rec.mission && findM(rec.mission.id); U.dr = {step: 1, fromStop: false, ctx: 'imag', dg: (m && m.dg) || null}; U.view = 'drain'; }
   else if (a === 'away') { U.view = 'away'; }
   else if (a === 'resume') { const p = U.prev; U.prev = null; U.dr = null; if (p) { U.view = p.view; U.wu = p.wu; U.dr = p.dr; } else U.view = 'home'; }
-  else if (a === 'mdone') {
-    const m = findM(rec.mission.id), sz = rec.mission.size || 'n';
-    rec.mission.r = 'clear';
-    if (!m.rep && !(m.gate && sz !== 'n')) { const cur = credit(m.id); D.done[m.id] = {cr: Math.min(1, cur + CR[sz]), at: today}; }
-    const c = clsOf(m); if (cleared(c) && !D.cc[c.n]) D.cc[c.n] = today;
-    save();
-  }
+  else if (a === 'mdone' || a === 'already') { if (rec.mission && !rec.mission.r) markDone(rec); }
+  else if (a === 'imag') { U.imq = rec.mission && rec.mission.id; }
+  else if (a === 'icalm') { if (rec.mission) { rec.mission.imag = 'calm'; U.imq = null; save(); } }
+  else if (a === 'iheat') { if (rec.mission && !rec.mission.r) { rec.mission.imag = 'heat'; rec.mission.r = 'imagined'; U.imq = null; save(); } }
+  else if (a === 'nyes') { const m = todayMission(rec); if (m && !rec.mission.r) markDone(rec); rec.night = 'done'; save(); }
+  else if (a === 'nrest') { const m = todayMission(rec); if (m && !rec.mission.r) rec.mission.r = 'rest'; rec.night = 'rest'; save(); }
   else if (a === 'mrest') { rec.mission.r = 'rest'; save(); }
   else if (a === 'mdefer') { const id = rec.mission.id; if (!onShelf(id)) D.shelf.push({id, at: today, last: today}); rec.mission.r = 'defer'; save(); }
   else if (a === 'nextcls') { D.cls = Math.min(9, D.cls + 1); if (rec.mission && !rec.mission.r) delete rec.mission; save(); }
@@ -2010,6 +2136,7 @@ async function act(a, v) {
   else if (a === 'askadd') { const t = ($('#askNew').value || '').trim().slice(0, 80); if (t) { D.ask.own.push(t); if (D.ask.own.length > 10) D.ask.own.shift(); save(); } }
   else if (a === 'askdel') { D.ask.own.splice(Number(v), 1); save(); }
   else if (a === 'printpack') { printWith(packDoc(true)); return; }
+  else if (a === 'printquest') { printWith(questDoc()); return; }
   else if (a === 'printticket') { const box = $('#qrbox'); const url = (box && box.dataset.url) || await fillTicket(); if (url) printWith(`<div class="ticket"><h2>セーブ券（ふらり申告）</h2>${qrSVG(url)}<p>券の日付：${today}</p><p>このQRを読むと、この時点から再開できます。</p><p class="foot">名前・番号・金額は入っていません（置き場所のメモは入ります）。</p></div>`); return; }
   else if (a === 'copycode') {
     const out = $('#codeOut');
@@ -2034,11 +2161,11 @@ async function act(a, v) {
   else if (a === 'cancelrestore') { U.restore = null; try { history.replaceState(null, '', baseURL()); } catch (e) {} U.view = 'home'; }
   else if (a === 'askwipe') { U.confirmWipe = true; render(false); return; }
   else if (a === 'nowipe') { U.confirmWipe = false; render(false); return; }
-  else if (a === 'wipe') { try { localStorage.removeItem(KEY); } catch (e) {} D = migrate(fresh()); D.last = new Date().toISOString(); save(); U = {view: 'home', wu: {qi: 0, a: [null, null, null]}, dr: null, prev: null, msg: '', restore: null, confirmWipe: false, back: 'home'}; }
+  else if (a === 'wipe') { try { localStorage.removeItem(KEY); } catch (e) {} D = migrate(fresh()); D.last = new Date().toISOString(); save(); U = freshU(); }
   if (STAY.indexOf(a) >= 0) { const y = window.scrollY; render(false); window.scrollTo(0, y); return; }
   render(true);
 }
-const STAY = ['dg', 'asktoggle', 'askadd', 'askdel', 'dladd', 'dldel', 'unshelf', 'later', 'stay'];
+const STAY = ['dg', 'asktoggle', 'askadd', 'askdel', 'dladd', 'dldel', 'unshelf', 'later', 'stay', 'imag', 'icalm'];
 
 main.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset.v); });
 main.addEventListener('change', e => {
@@ -2063,7 +2190,11 @@ $('#backBtn').addEventListener('click', () => { go(U.view === 'menu' ? 'home' : 
 $('#shelfBtn').addEventListener('click', () => go('shelf'));
 $('#stop').addEventListener('click', () => {
   if (U.view === 'stop' || U.view === 'away' || U.view === 'drain') { U.view = 'away'; render(true); return; }
-  U.stopDg = currentDg();
+  const rec = day(), mi = rec.mission, live = !!(mi && !mi.r);
+  /* 出撃中（想像で確かめた後）＝撤退。ミッションを見ている出撃前＝想像の段階。それ以外は、抜いたあと続きから */
+  U.stopCtx = live && mi.imag === 'calm' ? 'sortie' : (live && U.view === 'home' && U.shown === 'mission') ? 'pre' : null;
+  const m = U.stopCtx ? findM(mi.id) : null;
+  U.stopDg = m ? (m.dg || null) : null;
   U.prev = snapshot();
   U.view = 'stop';
   render(true);
