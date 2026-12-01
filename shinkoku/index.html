@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ふらり申告（試作）。外へ送る仕組みはありません。下の設定で、外との通信そのものを禁止しています。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6dcc8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ふらり申告</title>
+<style>
+/* VOICE everyday, quiet and kind: few hues, lots of air, nothing that hurries
+   IDEA a paper lantern lit at dawn; each step of the day lights it
+   PICTURE the lantern in the band, and small lanterns as the 6-割 gauge (full at 6 of 10)
+   COLOUR dawn peach band, sumi ink, lantern gold, calm blue for focus; no red anywhere
+   TYPE rounded Japanese system faces, large and plain
+   LAYOUT one calm column; today's step only on home, everything else behind a quiet menu; stop bar always at the bottom */
+:root{color-scheme:light;--bg:#fffdfb;--band:#f6dcc8;--ink:#2a211c;--soft:#6b5a50;--line:#dcc9bc;--card:#ffffff;--sel:#2a211c;--selink:#ffffff;--paper:#fff4e0;--cap:#3b2c24;--calm:#3f6f8f;--gold:#e9a42a;--sky:#eef3f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17120f;--band:#2e211b;--ink:#f3ece6;--soft:#c8b9ae;--line:#4a3a31;--card:#211a16;--sel:#f3ece6;--selink:#17120f;--paper:#3a2c22;--cap:#0e0a08;--calm:#8fb7d3;--sky:#1d2328}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17120f;--band:#2e211b;--ink:#f3ece6;--soft:#c8b9ae;--line:#4a3a31;--card:#211a16;--sel:#f3ece6;--selink:#17120f;--paper:#3a2c22;--cap:#0e0a08;--calm:#8fb7d3;--sky:#1d2328}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Hiragino Maru Gothic ProN","BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",system-ui,sans-serif;overflow-x:clip;word-break:auto-phrase}
+p,.q,li{text-wrap:pretty}
+.nw{white-space:nowrap}
+.wrap{max-width:620px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{background:var(--band);padding-block:18px 16px}
+.top-in{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;position:relative}
+.lantern{width:72px;height:96px;display:block}
+h1{font-size:clamp(22px,6vw,32px);line-height:1.2;letter-spacing:-.01em;margin:0 0 6px;padding-right:84px}
+.lead{margin:0}
+.note{margin:8px 0 0;font-size:15px;color:var(--soft)}
+.menu-btn{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:0;appearance:none;border:1.5px solid var(--cap);background:var(--card);color:var(--ink);border-radius:999px;font:inherit;font-size:15px;min-height:44px;padding:6px 14px;cursor:pointer}
+.sub{background:var(--band);padding-block:8px}
+.sub-in{display:flex;align-items:center;gap:8px;min-height:52px}
+.sub-t{font-size:21px;margin:0;padding:0}
+main{padding-block:20px 120px}
+.q{font-size:clamp(20px,5.4vw,24px);line-height:1.4;margin:4px 0 14px;outline:none}
+.sub2{color:var(--soft);margin:-6px 0 16px;font-size:15px}
+.btns{display:grid;gap:12px}
+.btn{appearance:none;width:100%;min-height:58px;padding:13px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;text-align:left;cursor:pointer}
+.btn small{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.btn:hover{border-color:var(--soft)}
+.btn:active{background:var(--sel);color:var(--selink)}
+.btn.main{background:var(--sel);color:var(--selink);border-color:var(--sel);text-align:center}
+.btn.half{min-height:48px;font-size:15px;padding:10px 8px;text-align:center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn:focus-visible,.stop:focus-visible,.link:focus-visible,.menu-btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--calm);outline-offset:2px}
+.link{appearance:none;background:none;border:0;color:var(--soft);font:inherit;font-size:15px;text-decoration:underline;padding:10px 0;min-height:44px;cursor:pointer;text-align:left}
+.badge{display:inline-block;font-size:15px;padding:4px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line);margin-bottom:12px}
+.road{border-left:6px solid var(--gold);padding:2px 0 2px 14px;margin:0 0 18px}
+.road .q{margin-bottom:6px}
+.road p{margin:0}
+.mcard{border:2px solid var(--line);border-radius:18px;padding:16px 16px 18px;background:var(--card);margin-bottom:16px}
+.meta{margin:0 0 4px;font-size:14px;color:var(--soft)}
+.clear{margin:0 0 14px;font-size:15px}
+.clear b{font-weight:700}
+.hint{background:var(--paper);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.quiet{background:var(--sky);border-radius:12px;padding:12px 14px;margin:16px 0}
+.quiet p{margin:0 0 8px}
+.fld{display:block;font-size:15px;color:var(--soft);margin:10px 0 6px}
+input[type=text],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:96px;resize:vertical;font-size:14px}
+.gauge{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
+.gauge svg{width:18px;height:24px}
+.gauge svg.on{--lf:var(--gold)}
+.gauge svg.off{--lf:transparent}
+.cls{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;background:var(--card)}
+.cls.now{border-color:var(--gold)}
+.cls h3{margin:0 0 6px;font-size:18px}
+.cls ul{margin:8px 0 0;padding-left:1.2em;font-size:15px}
+.cls li{margin:2px 0}
+.cls li.ok::marker{content:"◆ ";color:var(--gold)}
+summary{cursor:pointer;color:var(--soft);font-size:15px;min-height:44px;display:flex;align-items:center}
+.inv{border-bottom:1px solid var(--line);padding:12px 0}
+.inv h3{font-size:17px;margin:0 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.seg button{appearance:none;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 14px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.tbl th{font-size:14px;color:var(--soft);font-weight:400}
+.ask{list-style:none;margin:0 0 12px;padding:0}
+.ask li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.ask li span{flex:1}
+.ask li.off span{color:var(--soft);text-decoration:line-through}
+.ask button{flex:none}
+.small{margin:0;font-size:13px;color:var(--soft);line-height:1.45}
+.qrbox{background:#fff;border-radius:12px;padding:10px;max-width:280px;margin:6px 0 10px}
+.qrbox svg{display:block;width:100%;height:auto}
+.dl{list-style:none;padding:0;margin:0 0 10px}
+.dl li{display:flex;gap:10px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.menu{display:grid;gap:12px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar-in{display:flex;align-items:center;gap:10px}
+.stop,.shelf-btn{appearance:none;flex:none;min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.shelf-btn{border-color:var(--line)}
+.lit{transition:opacity .6s ease}
+.glow{transition:opacity .9s ease}
+#print{display:none}
+@media (prefers-reduced-motion:reduce){.lit,.glow{transition:none}}
+@media (min-width:400px){.top-in{grid-template-columns:84px minmax(0,1fr);gap:16px}.lantern{width:84px;height:112px}}
+@media (min-width:700px){.top-in{grid-template-columns:112px minmax(0,1fr)}.lantern{width:112px;height:150px}}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;color:#111;font-size:11pt;word-break:auto-phrase}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+  #print h2{font-size:16pt;margin:0 0 2mm}
+  #print h3{font-size:12pt;margin:5mm 0 1mm}
+  #print .tbl{font-size:10.5pt}
+  #print .tbl th{color:#444}
+  #print .memo{border-bottom:.3mm solid #777;height:9mm}
+  #print .ticket{border:.4mm dashed #777;padding:6mm;width:95mm}
+  #print .ticket svg{width:42mm;height:42mm}
+  #print .foot{font-size:8.5pt;color:#555;margin-top:6mm}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mini" viewBox="0 0 120 160"><rect x="40" y="10" width="40" height="16" rx="3" style="fill:var(--cap)"/><path d="M32 30C12 58 12 108 32 136H88C108 108 108 58 88 30Z" style="fill:var(--lf);stroke:var(--cap);stroke-width:7"/><rect x="40" y="136" width="40" height="14" rx="3" style="fill:var(--cap)"/></symbol>
+</svg>
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <svg class="lantern" id="lantern" viewBox="0 0 120 160" aria-hidden="true">
+      <defs>
+        <radialGradient id="gGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gLit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ef9f1c"/><stop offset=".5" stop-color="#ffe6ad"/><stop offset="1" stop-color="#ef9f1c"/></linearGradient>
+        <clipPath id="cBody"><path d="M32 30C12 58 12 108 32 136H88C108 108 108 58 88 30Z"/></clipPath>
+      </defs>
+      <circle class="glow" cx="60" cy="83" r="60" fill="url(#gGlow)" opacity="0"/>
+      <line x1="60" y1="0" x2="60" y2="16" style="stroke:var(--cap)" stroke-width="2"/>
+      <rect x="40" y="16" width="40" height="14" rx="3" style="fill:var(--cap)"/>
+      <path d="M32 30C12 58 12 108 32 136H88C108 108 108 58 88 30Z" style="fill:var(--paper);stroke:var(--cap)" stroke-width="1.5"/>
+      <g clip-path="url(#cBody)">
+        <rect class="lit" data-b="1" x="0" y="30" width="120" height="36" fill="url(#gLit)" opacity="0"/>
+        <rect class="lit" data-b="2" x="0" y="66" width="120" height="35" fill="url(#gLit)" opacity="0"/>
+        <rect class="lit" data-b="3" x="0" y="101" width="120" height="35" fill="url(#gLit)" opacity="0"/>
+        <path d="M10 42H110M10 54H110M10 66H110M10 78H110M10 90H110M10 102H110M10 114H110M10 126H110" style="stroke:var(--cap)" stroke-opacity=".35" stroke-width="1"/>
+      </g>
+      <rect x="40" y="136" width="40" height="12" rx="3" style="fill:var(--cap)"/>
+      <line x1="60" y1="148" x2="60" y2="158" style="stroke:var(--cap)" stroke-width="2"/>
+    </svg>
+    <div>
+      <h1 id="title">きょうの1歩</h1>
+      <p class="lead" id="lead"></p>
+      <p class="note" id="night" hidden>夜は、何かを始めなくて大丈夫です。答えるだけでも、閉じても大丈夫。</p>
+      <p class="note" id="back" hidden>おかえりなさい。ここから、また歩けます。今日は小さな1歩だけ。</p>
+    </div>
+    <button class="menu-btn" id="menuBtn" type="button">メニュー</button>
+  </div>
+</header>
+<nav class="sub" id="sub" hidden><div class="wrap sub-in"><button class="link" id="backBtn" type="button">もどる</button><h1 class="sub-t" id="subT"></h1></div></nav>
+<main class="wrap" id="main" aria-live="polite"></main>
+<div class="bar"><div class="wrap bar-in">
+  <button class="stop" id="stop" type="button">止める</button>
+  <button class="shelf-btn" id="shelfBtn" type="button">見送りの棚</button>
+</div></div>
+<div id="print"></div>
+<script>/* QRCode for JavaScript — Copyright (c) 2009 Kazuhiko Arase (http://www.d-project.com/). Licensed under the MIT license.
+   Node/CommonJS modifications by the qrcode-terminal project (Apache License 2.0). Bundled here without other changes.
+   The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
+(function () { var defs = {
+'./QRMode': function (module, exports, require) {
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+},
+'./QRErrorCorrectLevel': function (module, exports, require) {
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+},
+'./QRMaskPattern': function (module, exports, require) {
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+},
+'./QRMath': function (module, exports, require) {
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+},
+'./QRPolynomial': function (module, exports, require) {
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+},
+'./QR8bitByte': function (module, exports, require) {
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+},
+'./QRBitBuffer': function (module, exports, require) {
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+},
+'./QRRSBlock': function (module, exports, require) {
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+},
+'./QRUtil': function (module, exports, require) {
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+},
+'./index': function (module, exports, require) {
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+}
+}; var cache = {}; function req(n) { if (cache[n]) return cache[n].exports; var module = { exports: {} }; cache[n] = module; defs[n](module, module.exports, req); return module.exports; }
+window.QRLib = { QRCode: req('./index'), ECL: req('./QRErrorCorrectLevel') }; })();</script>
+<script>
+{
+/* ---------- シナリオ（廃業／0円決算）。文面は仮。六花のクエスト・ロードマップに合わせて直す ---------- */
+const SC = {
+  id: 'haigyo', ver: '2026-12-02a', name: '廃業・0円決算',
+  dungeons: [
+    {id: 'D1', t: '届出の写し'}, {id: 'D2', t: '申告の控え（1年目）'}, {id: 'D3', t: '申告の控え（2年目）'},
+    {id: 'D4', t: '通帳・支援金の入金記録'}, {id: 'D5', t: '税務署・役場からの通知'}, {id: 'D6', t: '口座'},
+    {id: 'D7', t: '印鑑・領収書類'}, {id: 'D8', t: 'PC本体'}, {id: 'D9', t: '付属品・その他'}
+  ],
+  ask: [
+    '今の届出の状態（開業届・廃業届）を、どう確かめればよいか',
+    '廃業の手続きが要るか、屋号の変更などで済むか',
+    '売上のない年（0円）の申告で、出すものと出し方',
+    '控えが見つからない年の扱い',
+    '支援金などの入金記録の扱い',
+    '口座・印鑑・領収書類の扱い（いつまで残すか）',
+    '期限の確認（過ぎているものがあれば、その扱い）'
+  ],
+  classes: [
+    {n: 1, t: '装備', m: [
+      {id: '1-1', n: ['中が見えない袋（紙袋か箱）を3つと、油性ペンを1本、1か所に集める', 10, '1か所にそろった'], s: ['袋を1つだけ用意する', 3, '1つ用意した'], x: ['袋を置く場所を決める', 1, '場所を決めた']},
+      {id: '1-2', n: ['効く回路を1つ決める（体をゆるめる・音楽・写真や会話・自分の回路）', 5, '1つ決めた'], s: ['回路の候補を1つ思い浮かべる', 2, '思い浮かべた'], x: ['抜くカードを手元に置く', 1, '手元に置いた']},
+      {id: '1-3', n: ['このページをホーム画面に追加する', 3, 'ホーム画面にアイコンができた'], s: ['このページをブックマークする', 1, 'ブックマークした'], x: ['ホーム画面のどこに置くか決める', 1, '決めた']}
+    ]},
+    {n: 2, t: '偵察（見るだけ）', m: [
+      {id: '2-1', n: ['書類がありそうな部屋のドアを開けて、どこに何があるかを見るだけ（触らない）', 5, '見て、ドアを閉めた'], s: ['ドアの前まで行って、戻る', 2, '行って戻った'], x: ['部屋の場所を思い浮かべる', 1, '思い浮かべた']},
+      {id: '2-2', inv: true, n: ['見えた物の場所を、棚卸しの置き場所メモに1行書く', 5, '1行書いた'], s: ['場所を1語だけ書く', 2, '1語書いた'], x: ['棚卸しの画面を開くだけ', 1, '開いた']}
+    ]},
+    {n: 3, t: '回収（見ないで出す）', m: [
+      {id: '3-1', dg: 'D8', n: ['PCなどの機器を、中を見ないで袋に入れ、部屋から出す', 10, '部屋の外に出した'], s: ['袋を部屋の入口まで持っていく', 3, '入口に置いた'], x: ['袋を手に持ってみる', 1, '持ってみた']},
+      {id: '3-2', n: ['書類の束を、中を読まずに袋に入れて、部屋から出す', 15, '部屋の外に出した'], s: ['束を1つだけ袋に入れる', 5, '1つ入れた'], x: ['袋の口を開けておく', 1, '開けた']},
+      {id: '3-3', dg: 'D9', n: ['残りの付属品（充電器・ケーブル・印鑑など）を袋に入れて出す', 10, '部屋の外に出した'], s: ['1つだけ袋に入れる', 3, '1つ入れた'], x: ['どこにあるかを見るだけ', 1, '見た']}
+    ]},
+    {n: 4, t: '封印と外側の仕分け', m: [
+      {id: '4-1', n: ['袋の口を閉じて、外側に中身の目安（書類・機器・その他）を書く', 5, '書いた'], s: ['袋の口を閉じるだけ', 1, '閉じた'], x: ['袋を目に入らない場所へ置く', 1, '置いた']},
+      {id: '4-2', dg: 'D5', n: ['封筒の外側（差出人・表書き）だけを見て、税務署／役場・銀行／その他の3つに分ける（中は読まない）', 15, '3つに分けた'], s: ['封筒を5通だけ分ける', 5, '5通分けた'], x: ['分ける3つの袋に名前を書く', 2, '書いた']},
+      {id: '4-3', inv: true, n: ['分けた袋を見ながら、棚卸しのD1〜D9に「あり」を付ける', 10, '「あり」を付けた'], s: ['1つだけ「あり」を付ける', 3, '1つ付けた'], x: ['棚卸しの画面を開くだけ', 1, '開いた']}
+    ]},
+    {n: 5, t: '棚卸しの確定', m: [
+      {id: '5-1', rep: true, inv: true, n: ['棚卸しの「未確認」を1つ見て、「あり」か「なし」に決める', 10, '1つ決めた'], s: ['「なし」と決められそうなものを1つ選ぶ', 3, '1つ選んだ'], x: ['棚卸しの画面を開くだけ', 1, '開いた']},
+      {id: '5-2', inv: true, n: ['「あり」の物の置き場所メモを、1つずつ書く', 10, 'メモを書いた'], s: ['1つだけ書く', 3, '1つ書いた'], x: ['メモ欄を開くだけ', 1, '開いた']}
+    ]},
+    {n: 6, t: '相談パックと専門家アポ', m: [
+      {id: '6-1', pack: true, n: ['相談パックを開いて、確かめたいことを見直す（足したいことは1行足す）', 10, '見直した'], s: ['確かめたいことを1つ読む', 3, '読んだ'], x: ['相談パックを開くだけ', 1, '開いた']},
+      {id: '6-2', n: ['相談先に連絡して、相談の日を決める', 10, '日が決まった'], s: ['相談先の連絡先を調べてメモする', 5, 'メモした'], x: ['相談先の名前を思い浮かべる', 1, '思い浮かべた']},
+      {id: '6-3', pack: true, n: ['相談パックを印刷する（コンビニ印刷でも）', 15, '紙になった'], s: ['相談パックをPDFにして保存する', 5, '保存した'], x: ['印刷のしかたを見るだけ', 1, '見た']}
+    ]},
+    {n: 7, t: '手順の確定（専門家の席）', m: [
+      {id: '7-1', n: ['相談に行き、相談パックのメモ欄に、聞いたことを書く', 60, '相談した'], s: ['相談の日の持ち物をそろえる', 10, 'そろえた'], x: ['相談の日を確かめる', 1, '確かめた']},
+      {id: '7-2', map: true, n: ['聞いた手順と締切を、地図に1行ずつ入れる', 10, '入れた'], s: ['手順か締切を1つだけ入れる', 3, '1つ入れた'], x: ['メモを読み返す', 2, '読み返した']}
+    ]},
+    {n: 8, t: '書類作成', m: [
+      {id: '8-1', n: ['専門家に言われた書類を、聞いた手順のとおりに書く', 30, '書けた'], s: ['名前と住所の欄だけ書く', 10, '書いた'], x: ['書類を机に出す', 1, '出した']}
+    ]},
+    {n: 9, t: '提出と完了の反映', m: [
+      {id: '9-1', gate: true, n: ['自分で提出する（窓口・郵送・e-Taxのどれか）。出せたら「自分で出した」を押す', 30, '自分で出した'], s: ['出す方法（窓口・郵送・e-Tax）を決める', 5, '決めた'], x: ['提出先を確かめる', 2, '確かめた']}
+    ]}
+  ]
+};
+const DGS = SC.dungeons;
+const DG_S = {u: '未確認', y: 'あり', n: 'なし'};
+const CR = {n: 1, s: 0.5, x: 0};
+const Q = [
+  {t: '① 心と体の調子に、ムラはありますか？', o: ['ない（いつもどおり）', 'ある']},
+  {t: '② 疲れや、理不尽の熱が残っていますか？', o: ['残っていない', '残っている']},
+  {t: '③ 今日、取り組めそうな気がしますか？', o: ['できそう', 'むずかしそう']}
+];
+const HEAT = ['怒り', '恐怖', '理不尽'];
+const CH = [
+  {k: 'body', t: '体をゆるめる', h: '肩をぐっと上げて、ストンと落とす。これを3回。'},
+  {k: 'music', t: '音楽を体で感じる', h: '好きな1曲を、目を閉じて体で聴く。'},
+  {k: 'talk', t: '写真を見る・だれかと話す', h: '好きな写真を1枚見るか、だれかと一言だけ話す。'}
+];
+
+/* ---------- 道具 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = x => x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());
+const dayKey = d => ymd(new Date(d.getTime() - 4 * 3600e3));
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const main = $('#main');
+const lantern = $('#lantern');
+const KEY = 'furari-shinkoku';
+
+/* ---------- 記録（このスマホの中だけ） ---------- */
+function fresh() { return {}; }
+function migrate(d) {
+  d.v = 2;
+  if (!d.days || typeof d.days !== 'object') d.days = {};
+  if (!Array.isArray(d.ch)) d.ch = [];
+  if (!(d.cls >= 1 && d.cls <= 9)) d.cls = 1;
+  if (!d.done || typeof d.done !== 'object') d.done = {};
+  if (!d.dg || typeof d.dg !== 'object') d.dg = {};
+  if (!Array.isArray(d.shelf)) d.shelf = [];
+  if (!d.ask || typeof d.ask !== 'object') d.ask = {};
+  if (!Array.isArray(d.ask.off)) d.ask.off = [];
+  if (!Array.isArray(d.ask.own)) d.ask.own = [];
+  if (!d.consult || typeof d.consult !== 'object') d.consult = {to: '', when: ''};
+  if (!Array.isArray(d.dl)) d.dl = [];
+  if (!d.set || typeof d.set !== 'object') d.set = {};
+  if ([18, 19, 20, 21, 22, 23].indexOf(d.set.night) < 0) d.set.night = 20;
+  if ([3, 7, 14].indexOf(d.set.gap) < 0) d.set.gap = 7;
+  if ([0, 7, 14].indexOf(d.set.re) < 0) d.set.re = 7;
+  if (!d.cc || typeof d.cc !== 'object') d.cc = {};
+  if (!d.stay || typeof d.stay !== 'object') d.stay = {};
+  if (!Array.isArray(d.ev)) d.ev = [];
+  const keys = Object.keys(d.days).sort();
+  if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(k => { delete d.days[k]; });
+  return d;
+}
+let D = null;
+try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) { D = null; }
+if (!D || typeof D !== 'object' || Array.isArray(D)) D = fresh();
+migrate(D);
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {}
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+}
+
+const now = new Date();
+const today = dayKey(now);
+const hour = now.getHours();
+const isNight = () => hour >= D.set.night || hour < 4;
+function day() { if (!D.days[today] || typeof D.days[today] !== 'object') D.days[today] = {}; return D.days[today]; }
+
+if (D.last) {
+  const gap = (now - new Date(D.last)) / 864e5;
+  if (gap >= D.set.gap) { day().reb = true; D.ev.push({t: 'rebirth', d: today}); if (D.ev.length > 50) D.ev = D.ev.slice(-50); }
+}
+D.last = now.toISOString();
+save();
+
+/* ---------- クラスとミッション ---------- */
+const cls = n => SC.classes[n - 1];
+function findM(id) { for (const c of SC.classes) for (const m of c.m) if (m.id === id) return m; return null; }
+const clsOf = m => SC.classes.find(c => c.m.indexOf(m) >= 0);
+const confirmed = () => DGS.filter(g => D.dg[g.id] && (D.dg[g.id].s === 'y' || D.dg[g.id].s === 'n')).length;
+const credit = id => (D.done[id] && Number(D.done[id].cr)) || 0;
+function isDone(m) { if (m.rep) return confirmed() >= DGS.length; return credit(m.id) >= 1; }
+function need(c) {
+  if (c.n === 5) return Math.ceil(DGS.length * 0.6 - 1e-9);
+  const n = c.m.length;
+  let k = Math.ceil(n * 0.6 - 1e-9);
+  if (k >= n && n > 1) k = n - 1;
+  return Math.max(1, k);
+}
+function prog(c) { return c.n === 5 ? confirmed() : c.m.filter(m => credit(m.id) >= 1).length; }
+const cleared = c => prog(c) >= need(c);
+const onShelf = id => D.shelf.some(s => s.id === id);
+function hotDgs() {
+  const hot = new Set();
+  Object.keys(D.days).forEach(k => {
+    if (daysBetween(k, today) > 3) return;
+    (D.days[k].drains || []).forEach(x => { if (x.dg) hot.add(x.dg); });
+  });
+  return hot;
+}
+function pickMission() {
+  const c = cls(D.cls);
+  const avail = c.m.filter(m => !isDone(m) && !onShelf(m.id));
+  if (!avail.length) return null;
+  const hot = hotDgs();
+  const cool = avail.filter(m => !m.dg || !hot.has(m.dg));
+  return cool[0] || avail[0];
+}
+function sizeFor(rec, m) {
+  let s = 'n';
+  if (rec.road === 'smaller') s = 's';
+  if (rec.road === 'choice' && rec.pick === 'min') s = 'x';
+  if (rec.reb) s = 'x';
+  if (s === 'n' && m && m.dg && hotDgs().has(m.dg)) s = 's';
+  return s;
+}
+function todayMission(rec) {
+  if (rec.mission && rec.mission.id) { const m = findM(rec.mission.id); if (m) return m; }
+  const m = pickMission();
+  if (m) { rec.mission = {id: m.id, size: sizeFor(rec, m)}; save(); }
+  return m;
+}
+function gauge(c) {
+  const k = need(c), p = Math.min(prog(c), k);
+  let h = `<span class="gauge" role="img" aria-label="灯り ${p}／${k}">`;
+  for (let i = 0; i < k; i++) h += `<svg class="${i < p ? 'on' : 'off'}" viewBox="0 0 120 160"><use href="#mini"/></svg>`;
+  return h + '</span>';
+}
+
+/* ---------- 画面の状態（記録しない） ---------- */
+let U = {view: 'home', wu: {qi: 0, a: [null, null, null]}, dr: null, prev: null, msg: '', restore: null, confirmWipe: false, back: 'home'};
+
+function decide(a, drained) {
+  if (a[1] && !drained) return 'drain';
+  if (a[2]) return 'choice';
+  if (a[0] || drained) return 'smaller';
+  return 'normal';
+}
+function light(n) {
+  lantern.querySelectorAll('.lit').forEach(r => r.setAttribute('opacity', Number(r.dataset.b) <= n ? '1' : '0'));
+  lantern.querySelector('.glow').setAttribute('opacity', n >= 3 ? '.85' : '0');
+}
+const ok = (act, label, v) => `<div class="btns"><button class="btn main" type="button" data-act="${act}"${v ? ` data-v="${esc(v)}"` : ''}>${label}</button></div>`;
+const nightLine = () => isNight() ? '<p class="sub2">夜なので、やるのは明日でも大丈夫です。</p>' : '';
+const chLabel = () => {
+  const dr = U.dr; if (!dr || !dr.ch) return '';
+  if (dr.ch === 'own-new') return dr.own || '自分の回路';
+  if (dr.ch.indexOf('own:') === 0) return D.ch[Number(dr.ch.slice(4))] || '自分の回路';
+  const c = CH.find(x => x.k === dr.ch); return c ? c.t : '';
+};
+
+/* ---------- ホーム ---------- */
+function roadTitle(r) {
+  return {normal: '今日は、予定どおりの1歩で', smaller: '今日は、1段小さく', choice: '今日は、3つから選べます', drain: '先に、熱を抜きます', recovery: '今日は回復日にしました'}[r] || '';
+}
+function homeHTML() {
+  const rec = day();
+  if (!rec.road) {
+    const q = Q[U.wu.qi];
+    return `<p class="badge">まずはウォーミングアップ</p><h2 class="q" tabindex="-1">${q.t}</h2><div class="btns">${q.o.map((o, i) => `<button class="btn" type="button" data-act="ans" data-v="${i}">${o}</button>`).join('')}</div>${U.wu.qi > 0 ? '<button class="link" type="button" data-act="backq">ひとつ前にもどる</button>' : ''}`;
+  }
+  const top = '<p class="badge">ウォーミングアップ、クリア</p>';
+  if (rec.road === 'drain') return top + `<div class="road"><h2 class="q" tabindex="-1">${roadTitle('drain')}</h2><p>5つの段で、ゆっくり。進み具合は、そのままです。</p></div>` + ok('go', 'はじめる');
+  if (rec.road === 'recovery') return top + `<div class="road"><h2 class="q" tabindex="-1">${roadTitle('recovery')}</h2><p>ミッションはお休みです。これも今日の記録です。進み具合は、そのままです。</p></div>` + shelfSuggest(rec, true) + againLink();
+  if (rec.road === 'choice' && !rec.pick) {
+    return top + `<div class="road"><h2 class="q" tabindex="-1">${roadTitle('choice')}</h2><p>どれを選んでも、今日の記録になります。</p></div>${nightLine()}<div class="btns">
+      <button class="btn" type="button" data-act="pick" data-v="min">最小の1歩<small>今日の1歩の、いちばん小さいところだけ</small></button>
+      <button class="btn" type="button" data-act="pick" data-v="rest">休む<small>これも今日の記録です</small></button>
+      <button class="btn" type="button" data-act="pick" data-v="defer">見送り<small>今日の1歩を棚にしまいます。また出せます</small></button></div>`;
+  }
+  if (rec.pick === 'rest') return `<div class="road"><h2 class="q" tabindex="-1">今日は休みにしました</h2><p>休みも、今日の記録に残しました。</p></div>` + shelfSuggest(rec) + againLink();
+  const m = todayMission(rec);
+  if (!m) return noMissionHTML(rec);
+  const mr = rec.mission && rec.mission.r;
+  if (mr === 'clear') return clearedHTML(rec, m);
+  if (mr === 'rest') return `<div class="road"><h2 class="q" tabindex="-1">今日は休みにしました</h2><p>休みも、今日の記録です。この1歩は、また明日に出てきます。</p></div>` + shelfSuggest(rec) + againLink();
+  if (mr === 'defer') return `<div class="road"><h2 class="q" tabindex="-1">見送りの棚にしまいました</h2><p>見送りも、今日の記録です。出したくなったら、棚からもどせます。</p></div>` + shelfSuggest(rec) + againLink();
+  return missionHTML(rec, m);
+}
+function missionHTML(rec, m) {
+  const c = clsOf(m), sz = (rec.mission && rec.mission.size) || 'n', it = m[sz] || m.n;
+  const sizeNote = sz === 's' ? '今日は1段小さく。' : sz === 'x' ? '今日は最小の1歩。' : '';
+  const gate = m.gate && sz === 'n';
+  const extra = (m.inv ? '<button class="btn half" type="button" data-act="nav" data-v="inv">棚卸しを開く</button>' : '') +
+    (m.pack ? '<button class="btn half" type="button" data-act="nav" data-v="pack">相談パックを開く</button>' : '') +
+    (m.map ? '<button class="btn half" type="button" data-act="nav" data-v="map">地図を開く</button>' : '');
+  const already = cleared(c) && D.cls < 9 ? `<p class="small">このクラスの灯りは、そろっています。地図から次のクラスへ進めます。</p>` : '';
+  return `<p class="badge">ウォーミングアップ、クリア</p><div class="mcard"><p class="meta">Class ${c.n} ${esc(c.t)}・約${it[1]}分${sizeNote ? '・' + sizeNote : ''}</p>
+    <h2 class="q" tabindex="-1">${esc(it[0])}</h2><p class="clear">クリアの目安：<b>${esc(it[2])}</b></p>
+    ${extra ? `<div class="btns" style="margin-bottom:12px">${extra}</div>` : ''}
+    <div class="btns"><button class="btn main" type="button" data-act="mdone">${gate ? '自分で出した' : 'できた'}</button>
+    <div class="row2"><button class="btn half" type="button" data-act="mrest">今日は休む</button><button class="btn half" type="button" data-act="mdefer">見送る（棚へ）</button></div></div></div>
+    ${gate ? '<p class="small">提出はアプリからはできません。窓口・郵送・e-Taxで自分で出したあとに、押してください。</p>' : ''}
+    ${nightLine()}${already}`;
+}
+function clearedHTML(rec, m) {
+  const c = clsOf(m);
+  let h = `<div class="road"><h2 class="q" tabindex="-1">今日の1歩、クリア</h2><p>今日はここまでで大丈夫です。</p></div><div class="mcard"><p class="meta">Class ${c.n} ${esc(c.t)} の灯り</p>${gauge(c)}</div>`;
+  if (cleared(c) && D.cls === c.n && !D.stay[c.n]) {
+    if (c.n < 9) h += `<div class="quiet"><p><b>Class ${c.n} の灯りが、そろいました。</b>次のクラスへ進むか、このクラスで続けるかを選べます。</p><div class="row2"><button class="btn half" type="button" data-act="nextcls">Class ${c.n + 1} へ進む</button><button class="btn half" type="button" data-act="stay">このクラスで続ける</button></div></div>`;
+    else h += `<div class="quiet"><p><b>提出まで、たどり着きました。</b>ここまでの道のりも、ぜんぶ記録に残っています。</p></div>`;
+  }
+  return h + shelfSuggest(rec) + againLink();
+}
+function noMissionHTML(rec) {
+  const c = cls(D.cls);
+  const allShelved = c.m.some(m => !isDone(m) && onShelf(m.id));
+  if (allShelved) return `<div class="road"><h2 class="q" tabindex="-1">このクラスの1歩は、いま棚で眠っています</h2><p>棚からもどすか、地図から別のクラスを選べます。今日は休むのも、立派な記録です。</p></div><div class="btns"><button class="btn" type="button" data-act="nav" data-v="shelf">見送りの棚を見る</button><button class="btn" type="button" data-act="nav" data-v="map">地図を開く</button><button class="btn" type="button" data-act="pick" data-v="rest">今日は休む</button></div>`;
+  return `<div class="road"><h2 class="q" tabindex="-1">このクラスの1歩は、ぜんぶ灯りました</h2><p>次のクラスへ進めます。進むかどうかは、選べます。</p></div><div class="btns">${D.cls < 9 ? `<button class="btn main" type="button" data-act="nextcls">Class ${D.cls + 1} へ進む</button>` : ''}<button class="btn" type="button" data-act="pick" data-v="rest">今日は休む</button></div>`;
+}
+const againLink = () => '<button class="link" type="button" data-act="again">ウォーミングアップに、もう一度こたえる</button>';
+function shelfSuggest(rec, recovery) {
+  if (recovery || isNight() || !D.set.re || !D.shelf.length || rec.road === 'recovery') return '';
+  if (U.shelfShown === today) { const it = D.shelf.find(s => s.id === U.shelfItem); return it ? shelfBox(it) : ''; }
+  const it = D.shelf.find(s => !s.last || daysBetween(s.last, today) >= D.set.re);
+  if (!it) return '';
+  it.last = today; U.shelfShown = today; U.shelfItem = it.id; save();
+  return shelfBox(it);
+}
+function shelfBox(it) {
+  const m = findM(it.id); if (!m) return '';
+  return `<div class="quiet"><p>棚に、しまってあるものがあります。「${esc(m.n[0])}」。もどしますか？</p><div class="row2"><button class="btn half" type="button" data-act="unshelf" data-v="${esc(it.id)}">もどす</button><button class="btn half" type="button" data-act="later">まだ</button></div></div>`;
+}
+
+/* ---------- 抜くフロー ---------- */
+function drainHTML() {
+  const dr = U.dr;
+  if (dr.step === 1) return `<h2 class="q" tabindex="-1">1. 止める・離れる</h2><p class="sub2">いま、止まっています。進み具合は、そのままです。</p>` + ok('d2', '次へ');
+  if (dr.step === 2) return `<h2 class="q" tabindex="-1">2. いちばん近いのは？</h2><p class="sub2">1つだけ。考えこまなくて大丈夫です。</p><div class="btns">${HEAT.map((h, i) => `<button class="btn" type="button" data-act="heat" data-v="${i}">${h}</button>`).join('')}</div>`;
+  if (dr.step === 3) {
+    const own = D.ch.map((n, i) => `<button class="btn" type="button" data-act="ch" data-v="own:${i}">${esc(n)}</button>`).join('');
+    return `<h2 class="q" tabindex="-1">3. 効く回路をひとつ</h2><div class="btns">${CH.map(c => `<button class="btn" type="button" data-act="ch" data-v="${c.k}">${c.t}</button>`).join('')}${own}<button class="btn" type="button" data-act="ch" data-v="own-new">自分の回路<small>やり方に名前をつけて残せます</small></button></div>`;
+  }
+  if (dr.step === 31) {
+    const c = CH.find(x => x.k === dr.ch);
+    return `<h2 class="q" tabindex="-1">${esc(chLabel())}</h2><p class="hint">${c ? c.h : '自分に効くやり方で。名前を残しておくと、次から選べます。'}</p>${dr.ch === 'own-new' ? '<label class="fld" for="ownname">自分の回路の名前（なくても大丈夫）</label><input type="text" id="ownname" maxlength="30" autocomplete="off">' : ''}` + ok('tried', 'やってみた');
+  }
+  if (dr.step === 4) return `<h2 class="q" tabindex="-1">4. 体の感じで、熱は抜けましたか？</h2><div class="btns"><button class="btn" type="button" data-act="okd" data-v="1">抜けた</button><button class="btn" type="button" data-act="okd" data-v="0">まだ残っている</button></div>`;
+  if (dr.step === 5) return `<h2 class="q" tabindex="-1">5. 1行だけ残せます</h2><p class="sub2">なくても大丈夫です。名前や番号は書かなくて大丈夫。</p><label class="fld" for="line">きっかけと、効いた抜き方</label><input type="text" id="line" maxlength="120" autocomplete="off" placeholder="例：通知の封筒で理不尽。体をゆるめたら抜けた"><div class="btns" style="margin-top:12px"><button class="btn main" type="button" data-act="saveline">セーブ</button></div><button class="link" type="button" data-act="skipline">書かずに進む</button>`;
+  if (dr.step === 9) return `<h2 class="q" tabindex="-1">抜けました</h2><p class="sub2">つづきから、どうぞ。今日は1段小さくでも大丈夫です。</p>` + ok('resume', 'つづきから');
+  return '';
+}
+function finishDrain(line) {
+  const rec = day(), dr = U.dr;
+  const entry = {heat: dr.heat, ch: chLabel(), ok: dr.ok, line: line, dg: dr.dg || null, w: dr.fromStop ? 'stop' : 'wu', at: new Date().toISOString()};
+  if (!Array.isArray(rec.drains)) rec.drains = [];
+  rec.drains.push(entry);
+  if (!dr.ok) {
+    rec.road = 'recovery'; U.dr = null; U.prev = null; U.view = 'home';
+  } else if (dr.fromStop) {
+    dr.step = 9;
+  } else {
+    rec.drained = true; rec.road = decide(rec.a || [false, true, false], true); U.dr = null; U.view = 'home';
+  }
+  save();
+}
+
+/* ---------- 見送りの棚 ---------- */
+function shelfHTML() {
+  if (!D.shelf.length) return `<p class="lead">棚は、からっぽです。</p><p class="sub2" style="margin-top:8px">見送りは、クリアと同じ正規の選び方です。しまったものは、ここで眠ります。</p>`;
+  return `<p class="sub2" style="margin-top:0">見送りは、クリアと同じ正規の選び方です。もどすと、また今日の1歩として出てきます。</p>` +
+    D.shelf.map(s => { const m = findM(s.id); if (!m) return ''; const c = clsOf(m); return `<div class="mcard"><p class="meta">Class ${c.n} ${esc(c.t)}</p><p style="margin:0 0 12px">${esc(m.n[0])}</p><button class="btn half" type="button" data-act="unshelf" data-v="${esc(s.id)}">もどす</button></div>`; }).join('');
+}
+
+/* ---------- 地図 ---------- */
+function mapHTML() {
+  let h = `<p class="sub2" style="margin-top:0">見たいときだけ開く場所です。今日の1歩は、ホームだけ見れば大丈夫です。灯りは6割でそろいます。</p>`;
+  SC.classes.forEach(c => {
+    const now = D.cls === c.n;
+    const list = c.n === 5
+      ? DGS.map(g => `<li class="${D.dg[g.id] && D.dg[g.id].s !== 'u' ? 'ok' : ''}">${esc(g.t)}</li>`).join('')
+      : c.m.map(m => `<li class="${credit(m.id) >= 1 ? 'ok' : ''}">${esc(m.n[0])}</li>`).join('');
+    h += `<div class="cls${now ? ' now' : ''}"><h3>Class ${c.n} ${esc(c.t)}</h3>${gauge(c)}
+      <div style="margin-top:8px">${now ? '<span class="badge" style="margin:0">いまここ</span>' : `<button class="btn half" type="button" data-act="setcls" data-v="${c.n}">このクラスにする</button>`}</div>
+      <details><summary>このクラスの1歩を見る</summary><ul>${list}</ul></details></div>`;
+  });
+  h += `<h2 class="q" style="margin-top:24px">締切（事実として残す）</h2><p class="sub2">専門家に確かめた締切だけを、確かめた相手と一緒に書きます。</p>`;
+  h += D.dl.length ? `<ul class="dl">${D.dl.map((x, i) => `<li><span>${esc(x.l)}：${esc(x.d)}${x.w ? `<br><span class="small">確かめた相手：${esc(x.w)}</span>` : ''}</span><button class="link" type="button" data-act="dldel" data-v="${i}">消す</button></li>`).join('')}</ul>` : '<p class="small">まだありません。</p>';
+  h += `<label class="fld" for="dlL">何の締切</label><input type="text" id="dlL" maxlength="40" autocomplete="off" placeholder="例：0円の申告を出す">
+    <label class="fld" for="dlD">日付</label><input type="date" id="dlD">
+    <label class="fld" for="dlW">確かめた相手と日（なくても大丈夫）</label><input type="text" id="dlW" maxlength="40" autocomplete="off" placeholder="例：商工会で12/15に">
+    <div class="btns" style="margin-top:12px"><button class="btn half" type="button" data-act="dladd">締切を足す</button></div>`;
+  return h;
+}
+
+/* ---------- 棚卸し ---------- */
+function invHTML() {
+  const c5 = cls(5);
+  let h = `<p class="sub2" style="margin-top:0">外側（表書き・宛名）だけで決めて大丈夫です。中は読まなくていい。「なし」も、決めたことになります。</p><div class="mcard"><p class="meta">Class 5 の灯り（6つでそろいます）</p>${gauge(c5)}</div>`;
+  h += DGS.map(g => {
+    const st = (D.dg[g.id] && D.dg[g.id].s) || 'u', memo = (D.dg[g.id] && D.dg[g.id].memo) || '';
+    return `<div class="inv"><h3>${g.id} ${esc(g.t)}</h3><div class="seg" role="group" aria-label="${esc(g.t)}">${['u', 'y', 'n'].map(s => `<button type="button" data-act="dg" data-v="${g.id}:${s}" aria-pressed="${st === s}">${DG_S[s]}</button>`).join('')}</div>
+      <label class="fld" for="memo-${g.id}">置き場所メモ</label><input type="text" id="memo-${g.id}" data-memo="${g.id}" maxlength="40" autocomplete="off" value="${esc(memo)}" placeholder="例：青い袋・押し入れ左"></div>`;
+  }).join('');
+  return h + '<p class="small" style="margin-top:12px">名前や番号は書かなくて大丈夫です。</p>';
+}
+
+/* ---------- 相談パック ---------- */
+function asks() {
+  const base = SC.ask.map((t, i) => ({t, i, off: D.ask.off.indexOf(i) >= 0}));
+  return {base, own: D.ask.own};
+}
+function packDoc(forPrint) {
+  const a = asks();
+  const lines = a.base.filter(x => !x.off).map(x => x.t).concat(a.own);
+  const have = DGS.filter(g => D.dg[g.id] && D.dg[g.id].s === 'y');
+  let h = `<h2>相談パック</h2><p class="small">ふらり申告（${esc(SC.name)}）　作成日：${today}${D.consult.to ? `　相談先：${esc(D.consult.to)}` : ''}${D.consult.when ? `　日時：${esc(D.consult.when)}` : ''}</p>`;
+  h += `<h3>1. 書類の棚卸し</h3><table class="tbl"><tr><th>書類</th><th>状態</th><th>置き場所</th></tr>${DGS.map(g => { const d = D.dg[g.id] || {}; return `<tr><td>${esc(g.t)}</td><td class="nw">${DG_S[d.s || 'u']}</td><td>${esc(d.memo || '')}</td></tr>`; }).join('')}</table>`;
+  h += `<h3>2. 確かめたいこと</h3><ol>${lines.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
+  h += `<h3>3. 持っていく物</h3>${have.length ? `<ul>${have.map(g => `<li>${esc(g.t)}</li>`).join('')}</ul>` : '<p class="small">「あり」になった物は、まだありません。棚卸しが途中でも、この一式で相談できます。</p>'}`;
+  if (forPrint) h += `<h3>4. 聞いたことのメモ</h3>${'<div class="memo"></div>'.repeat(8)}<p class="foot">このパックに、名前・番号・金額は入っていません。中身の判断は、専門家の方にお願いします。</p>`;
+  return h;
+}
+function packHTML() {
+  const a = asks();
+  let h = `<p class="sub2" style="margin-top:0">専門家に見せる一式です。未確認が残っていても、いつでも作れます。</p>
+    <label class="fld" for="cTo">相談先（なくても大丈夫）</label><input type="text" id="cTo" data-consult="to" maxlength="40" autocomplete="off" value="${esc(D.consult.to)}" placeholder="例：町の商工会">
+    <label class="fld" for="cWhen">日時（なくても大丈夫）</label><input type="text" id="cWhen" data-consult="when" maxlength="40" autocomplete="off" value="${esc(D.consult.when)}" placeholder="例：12/15 午後">
+    <h2 class="q" style="margin-top:22px">確かめたいこと</h2><ul class="ask">${a.base.map(x => `<li class="${x.off ? 'off' : ''}"><span>${esc(x.t)}</span><button class="link" type="button" data-act="asktoggle" data-v="${x.i}">${x.off ? '入れる' : '外す'}</button></li>`).join('')}${a.own.map((t, i) => `<li><span>${esc(t)}</span><button class="link" type="button" data-act="askdel" data-v="${i}">消す</button></li>`).join('')}</ul>
+    <label class="fld" for="askNew">自分で足す（1行）</label><input type="text" id="askNew" maxlength="80" autocomplete="off">
+    <div class="btns" style="margin-top:12px"><button class="btn half" type="button" data-act="askadd">足す</button></div>
+    <h2 class="q" style="margin-top:22px">できあがり</h2><div class="mcard">${packDoc(false)}</div>
+    <div class="btns"><button class="btn main" type="button" data-act="printpack">印刷する</button></div>
+    <p class="small" style="margin-top:8px">印刷できないときは、ブラウザのメニューの「共有」から「印刷」を選ぶと、PDFにもできます。</p>`;
+  return h;
+}
+
+/* ---------- セーブ券 ---------- */
+const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const bin = atob(str); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; };
+function coreOf() {
+  return {v: 2, sc: SC.id, c: D.cls,
+    d: Object.keys(D.done).filter(k => credit(k) > 0).map(k => [k, credit(k)]),
+    g: DGS.map(g => (D.dg[g.id] && D.dg[g.id].s) || 'u').join(''),
+    m: DGS.map(g => ((D.dg[g.id] && D.dg[g.id].memo) || '').slice(0, 40)),
+    s: D.shelf.map(x => x.id), h: D.ch.slice(0, 6), q: D.ask.own.slice(0, 10), o: D.ask.off.slice(0, 10), t: today};
+}
+async function packCode(core) {
+  const bytes = new TextEncoder().encode(JSON.stringify(core));
+  try {
+    if (window.CompressionStream) {
+      const st = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      return 'z' + b64u(new Uint8Array(await new Response(st).arrayBuffer()));
+    }
+  } catch (e) {}
+  return 'j' + b64u(bytes);
+}
+async function unpackCode(code) {
+  code = String(code || '').trim();
+  const i = code.indexOf('#s='); if (i >= 0) code = code.slice(i + 3);
+  if (!/^[zj][A-Za-z0-9_-]+$/.test(code)) throw new Error('bad');
+  let bytes = unb64u(code.slice(1));
+  if (code[0] === 'z') {
+    const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    bytes = new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  const core = JSON.parse(new TextDecoder().decode(bytes));
+  if (!core || core.v !== 2 || typeof core.c !== 'number') throw new Error('bad');
+  return core;
+}
+function applyCore(core) {
+  D.cls = Math.min(9, Math.max(1, Math.round(core.c) || 1));
+  D.done = {};
+  (Array.isArray(core.d) ? core.d : []).forEach(x => { if (Array.isArray(x) && findM(x[0])) D.done[x[0]] = {cr: Math.min(1, Math.max(0, Number(x[1]) || 0)), at: String(core.t || today)}; });
+  D.dg = {};
+  DGS.forEach((g, i) => { const s = String(core.g || '')[i]; D.dg[g.id] = {s: 'uyn'.indexOf(s) >= 0 && s ? s : 'u', memo: String((Array.isArray(core.m) && core.m[i]) || '').slice(0, 40)}; });
+  D.shelf = (Array.isArray(core.s) ? core.s : []).filter(id => findM(id)).map(id => ({id, at: String(core.t || today), last: today}));
+  D.ch = (Array.isArray(core.h) ? core.h : []).map(x => String(x).slice(0, 30)).slice(0, 6);
+  D.ask.own = (Array.isArray(core.q) ? core.q : []).map(x => String(x).slice(0, 80)).slice(0, 10);
+  D.ask.off = (Array.isArray(core.o) ? core.o : []).filter(n => Number.isInteger(n) && n >= 0 && n < SC.ask.length);
+  D.ev.push({t: 'restore', d: today});
+  save();
+}
+function qrSVG(text) {
+  const L = window.QRLib;
+  const qr = new L.QRCode(-1, L.ECL.M);
+  qr.addData(text); qr.make();
+  const n = qr.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="セーブ券のQR" shape-rendering="crispEdges"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+const baseURL = () => location.href.split('#')[0].split('?')[0];
+function saveHTML() {
+  return `<p class="sub2" style="margin-top:0">この券のQRを読むと、この時点から再開できます。スマホが変わっても、記録が消えても戻れます。</p>
+    <div class="qrbox" id="qrbox"><p class="small">券を作っています…</p></div>
+    <p class="small">券の日付：${today}。名前・番号・金額は入っていません（置き場所のメモは入ります）。</p>
+    <div class="btns" style="margin-top:12px"><button class="btn main" type="button" data-act="printticket">券を印刷する</button></div>
+    <h2 class="q" style="margin-top:24px">文字やファイルで残す</h2>
+    <label class="fld" for="codeOut">記録の文字（コピーして、メモやLINEの自分宛てに）</label><textarea id="codeOut" readonly></textarea>
+    <div class="row2" style="margin-top:10px"><button class="btn half" type="button" data-act="copycode">文字をコピー</button><button class="btn half" type="button" data-act="savefile">ファイルに保存</button></div>
+    <h2 class="q" style="margin-top:24px">券や文字から戻す</h2>
+    <label class="fld" for="codeIn">記録の文字か、券のURLを貼りつける</label><textarea id="codeIn" autocomplete="off"></textarea>
+    <div class="btns" style="margin-top:10px"><button class="btn half" type="button" data-act="restorecode">これで戻す</button></div>
+    <label class="fld" for="fileIn">保存したファイルから戻す</label><input type="file" id="fileIn" accept=".json,application/json">
+    ${U.msg ? `<p class="hint" style="margin-top:12px">${esc(U.msg)}</p>` : ''}`;
+}
+async function fillTicket() {
+  const box = $('#qrbox'), out = $('#codeOut');
+  try {
+    const code = await packCode(coreOf());
+    const url = baseURL() + '#s=' + code;
+    if (out) out.value = code;
+    if (box) { box.innerHTML = qrSVG(url); box.dataset.url = url; }
+    return url;
+  } catch (e) { if (box) box.innerHTML = '<p class="small">券を作れませんでした。文字かファイルで残してください。</p>'; return ''; }
+}
+function restoreHTML() {
+  const core = U.restore;
+  if (!core) return '';
+  const c = cls(core.c) || cls(1);
+  const conf = String(core.g || '').split('').filter(s => s === 'y' || s === 'n').length;
+  return `<h2 class="q" tabindex="-1">セーブ券から再開します</h2><div class="mcard"><p class="meta">券の日付：${esc(core.t || '')}</p><p style="margin:0">Class ${c.n} ${esc(c.t)} から。棚卸しで決めたもの：${conf}つ。</p></div>
+    <p class="sub2">いまのスマホの進み具合は、この券の内容に置きかわります。日ごとの記録は残ります。</p>
+    <div class="btns"><button class="btn main" type="button" data-act="applyrestore">この券から再開する</button><button class="btn" type="button" data-act="cancelrestore">やめる</button></div>`;
+}
+
+/* ---------- 設定 ---------- */
+function settingsHTML() {
+  const sel = (key, opts, v) => `<select id="set-${key}" data-set="${key}">${opts.map(o => `<option value="${o[0]}"${o[0] === v ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+  return `<label class="fld" for="set-night">夜の始まり（ここから朝4時までは、促す文を出しません）</label>${sel('night', [18, 19, 20, 21, 22, 23].map(h => [h, h + '時']), D.set.night)}
+    <label class="fld" for="set-gap">「おかえり」を出すまでの日数</label>${sel('gap', [[3, '3日'], [7, '7日'], [14, '14日']], D.set.gap)}
+    <label class="fld" for="set-re">見送りの棚から、もう一度出す間</label>${sel('re', [[7, '7日に1回まで'], [14, '14日に1回まで'], [0, '出さない']], D.set.re)}
+    <h2 class="q" style="margin-top:26px">記録を消す</h2>
+    ${U.confirmWipe ? `<p class="hint">本当に消しますか？セーブ券や保存したファイルがあれば、あとで戻せます。</p><div class="row2"><button class="btn half" type="button" data-act="wipe">消す</button><button class="btn half" type="button" data-act="nowipe">やめる</button></div>` : `<button class="btn half" type="button" data-act="askwipe">このスマホの記録を、すべて消す</button>`}
+    <p class="small" style="margin-top:16px">記録はこのスマホの中だけにあります。外へは送りません。シナリオの版：${SC.ver}</p>`;
+}
+function menuHTML() {
+  return `<p class="sub2" style="margin-top:0">ここにあるものは、見たいときだけで大丈夫です。</p><div class="menu">
+    <button class="btn" type="button" data-act="nav" data-v="map">地図<small>ぜんぶの段取り・締切</small></button>
+    <button class="btn" type="button" data-act="nav" data-v="inv">棚卸し<small>D1〜D9を「あり／なし」に</small></button>
+    <button class="btn" type="button" data-act="nav" data-v="pack">相談パック<small>専門家に見せる一式</small></button>
+    <button class="btn" type="button" data-act="nav" data-v="save">セーブ券<small>QR・文字・ファイルで残す／戻す</small></button>
+    <button class="btn" type="button" data-act="nav" data-v="settings">設定</button></div>`;
+}
+
+/* ---------- 描画 ---------- */
+const TITLES = {menu: 'メニュー', shelf: '見送りの棚', map: '地図', inv: '棚卸し', pack: '相談パック', save: 'セーブ券', settings: '設定', restore: 'セーブ券から再開', stop: '止める', away: 'またいつでも'};
+function viewHTML() {
+  const v = U.view;
+  if (v === 'drain') return drainHTML();
+  if (v === 'stop') return `<h2 class="q" tabindex="-1">止めました</h2><p class="sub2">進み具合は、そのままです。熱が上がっていたら抜く。そうでなければ、離れるだけで大丈夫。</p><div class="btns"><button class="btn" type="button" data-act="stopdrain">熱を抜く</button><button class="btn" type="button" data-act="away">ただ離れる</button></div>`;
+  if (v === 'away') return `<h2 class="q" tabindex="-1">またいつでも</h2><p class="sub2">ここで閉じて大丈夫です。</p>` + ok('resume', 'つづきから');
+  if (v === 'menu') return menuHTML();
+  if (v === 'shelf') return shelfHTML();
+  if (v === 'map') return mapHTML();
+  if (v === 'inv') return invHTML();
+  if (v === 'pack') return packHTML();
+  if (v === 'save') return saveHTML();
+  if (v === 'settings') return settingsHTML();
+  if (v === 'restore') return restoreHTML();
+  return homeHTML();
+}
+function render(focus) {
+  const home = U.view === 'home' || U.view === 'drain' || U.view === 'stop' || U.view === 'away';
+  $('#top').hidden = !home; $('#sub').hidden = home;
+  $('#subT').textContent = TITLES[U.view] || '';
+  const rec = day();
+  $('#night').hidden = !(home && isNight());
+  $('#back').hidden = !(home && rec.reb);
+  $('#lead').textContent = !rec.road ? 'まずはウォーミングアップ。3つ答えたら、それで今日のひとつめはクリアです。' : rec.road === 'recovery' ? '今日は回復日です。進み具合は、そのままです。' : '今日の1歩は1つだけ。止めたくなったら、いつでも下の「止める」から。';
+  main.innerHTML = viewHTML();
+  light(U.view === 'home' && !rec.road ? U.wu.qi : 3);
+  if (U.view === 'save') fillTicket();
+  if (focus) { const h = main.querySelector('h2') || $('#subT'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); } window.scrollTo(0, 0); }
+}
+function go(view) { U.back = (view === 'home' || U.view === 'home') ? 'home' : (U.view === 'menu' ? 'menu' : U.back); U.view = view; U.msg = ''; U.confirmWipe = false; render(true); }
+
+/* ---------- 操作 ---------- */
+function snapshot() { return {view: U.view, wu: {qi: U.wu.qi, a: U.wu.a.slice()}, dr: U.dr ? Object.assign({}, U.dr) : null}; }
+function currentDg() { const rec = day(); if (U.view !== 'home' || !rec.mission || rec.mission.r) return null; const m = findM(rec.mission.id); return m ? (m.dg || null) : null; }
+const printWith = html => { $('#print').innerHTML = html; try { window.print(); } catch (e) {} };
+
+async function act(a, v) {
+  const rec = day();
+  if (a === 'ans') {
+    U.wu.a[U.wu.qi] = v === '1';
+    if (U.wu.qi < 2) U.wu.qi += 1;
+    else {
+      const keep = rec.mission && rec.mission.r ? rec.mission : null;
+      rec.a = U.wu.a.slice(); rec.road = decide(rec.a, false); rec.pick = null; rec.drained = false;
+      rec.mission = keep; if (!keep) delete rec.mission;
+      save();
+    }
+  } else if (a === 'backq') { U.wu.qi = Math.max(0, U.wu.qi - 1); }
+  else if (a === 'again') { U.wu = {qi: 0, a: [null, null, null]}; delete rec.road; save(); }
+  else if (a === 'pick') {
+    rec.pick = v;
+    if (v === 'defer') { const m = todayMission(rec); if (m) { if (!onShelf(m.id)) D.shelf.push({id: m.id, at: today, last: today}); rec.mission.r = 'defer'; } }
+    else if (v === 'min') { if (rec.mission && !rec.mission.r) rec.mission.size = 'x'; }
+    else if (v === 'rest') { if (!rec.road) rec.road = 'normal'; }
+    save();
+  }
+  else if (a === 'go') { U.dr = {step: 1, fromStop: false, dg: null}; U.view = 'drain'; }
+  else if (a === 'd2') { U.dr.step = 2; }
+  else if (a === 'heat') { U.dr.heat = HEAT[Number(v)] || null; U.dr.step = 3; }
+  else if (a === 'ch') { U.dr.ch = v; U.dr.step = 31; }
+  else if (a === 'tried') {
+    if (U.dr.ch === 'own-new') { const el = $('#ownname'); const name = el ? el.value.trim().slice(0, 30) : ''; if (name) { U.dr.own = name; if (D.ch.indexOf(name) < 0) { D.ch.push(name); if (D.ch.length > 6) D.ch.shift(); save(); } } }
+    U.dr.step = 4;
+  }
+  else if (a === 'okd') { U.dr.ok = v === '1'; U.dr.step = 5; }
+  else if (a === 'saveline' || a === 'skipline') { const el = $('#line'); finishDrain(a === 'saveline' && el ? el.value.trim().slice(0, 120) : ''); }
+  else if (a === 'stopdrain') { U.dr = {step: 1, fromStop: true, dg: U.stopDg || null}; U.view = 'drain'; }
+  else if (a === 'away') { U.view = 'away'; }
+  else if (a === 'resume') { const p = U.prev; U.prev = null; U.dr = null; if (p) { U.view = p.view; U.wu = p.wu; U.dr = p.dr; } else U.view = 'home'; }
+  else if (a === 'mdone') {
+    const m = findM(rec.mission.id), sz = rec.mission.size || 'n';
+    rec.mission.r = 'clear';
+    if (!m.rep && !(m.gate && sz !== 'n')) { const cur = credit(m.id); D.done[m.id] = {cr: Math.min(1, cur + CR[sz]), at: today}; }
+    const c = clsOf(m); if (cleared(c) && !D.cc[c.n]) D.cc[c.n] = today;
+    save();
+  }
+  else if (a === 'mrest') { rec.mission.r = 'rest'; save(); }
+  else if (a === 'mdefer') { const id = rec.mission.id; if (!onShelf(id)) D.shelf.push({id, at: today, last: today}); rec.mission.r = 'defer'; save(); }
+  else if (a === 'nextcls') { D.cls = Math.min(9, D.cls + 1); if (rec.mission && !rec.mission.r) delete rec.mission; save(); }
+  else if (a === 'stay') { D.stay[D.cls] = true; save(); }
+  else if (a === 'unshelf') { D.shelf = D.shelf.filter(s => s.id !== v); save(); }
+  else if (a === 'later') { U.shelfItem = null; }
+  else if (a === 'nav') { go(v); return; }
+  else if (a === 'setcls') { D.cls = Number(v); if (rec.mission && !rec.mission.r) delete rec.mission; save(); }
+  else if (a === 'dladd') {
+    const l = ($('#dlL').value || '').trim().slice(0, 40), d = ($('#dlD').value || '').trim(), w = ($('#dlW').value || '').trim().slice(0, 40);
+    if (l && /^\d{4}-\d{2}-\d{2}$/.test(d)) { D.dl.push({l, d, w}); D.dl.sort((x, y) => x.d < y.d ? -1 : 1); save(); }
+  }
+  else if (a === 'dldel') { D.dl.splice(Number(v), 1); save(); }
+  else if (a === 'dg') { const [id, s] = v.split(':'); D.dg[id] = Object.assign({memo: ''}, D.dg[id] || {}, {s}); save(); }
+  else if (a === 'asktoggle') { const i = Number(v); const k = D.ask.off.indexOf(i); if (k >= 0) D.ask.off.splice(k, 1); else D.ask.off.push(i); save(); }
+  else if (a === 'askadd') { const t = ($('#askNew').value || '').trim().slice(0, 80); if (t) { D.ask.own.push(t); if (D.ask.own.length > 10) D.ask.own.shift(); save(); } }
+  else if (a === 'askdel') { D.ask.own.splice(Number(v), 1); save(); }
+  else if (a === 'printpack') { printWith(packDoc(true)); return; }
+  else if (a === 'printticket') { const box = $('#qrbox'); const url = (box && box.dataset.url) || await fillTicket(); if (url) printWith(`<div class="ticket"><h2>セーブ券（ふらり申告）</h2>${qrSVG(url)}<p>券の日付：${today}</p><p>このQRを読むと、この時点から再開できます。</p><p class="foot">名前・番号・金額は入っていません（置き場所のメモは入ります）。</p></div>`); return; }
+  else if (a === 'copycode') {
+    const out = $('#codeOut');
+    try { await navigator.clipboard.writeText(out.value); U.msg = '文字をコピーしました。メモやLINEの自分宛てに貼っておくと安心です。'; }
+    catch (e) { out.focus(); out.select(); U.msg = 'コピーできなかったので、文字を選んでおきました。長押しでコピーしてください。'; }
+    const keep = out.value; render(false); const o = $('#codeOut'); if (o) o.value = keep; return;
+  }
+  else if (a === 'savefile') {
+    try {
+      const blob = new Blob([JSON.stringify(D)], {type: 'application/json'});
+      const u = URL.createObjectURL(blob); const link = document.createElement('a');
+      link.href = u; link.download = 'furari-shinkoku-' + today.replace(/-/g, '') + '.json';
+      document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      U.msg = 'ファイルに保存しました。Googleドライブや自分宛てのメールに置いておくと安心です。';
+    } catch (e) { U.msg = 'ファイルに保存できませんでした。文字で残してください。'; }
+  }
+  else if (a === 'restorecode') {
+    try { U.restore = await unpackCode($('#codeIn').value); U.view = 'restore'; }
+    catch (e) { U.msg = 'この文字からは戻せませんでした。券のURLか、記録の文字をそのまま貼ってください。'; }
+  }
+  else if (a === 'applyrestore') { if (U.restore) applyCore(U.restore); U.restore = null; try { history.replaceState(null, '', baseURL()); } catch (e) {} U.view = 'home'; }
+  else if (a === 'cancelrestore') { U.restore = null; try { history.replaceState(null, '', baseURL()); } catch (e) {} U.view = 'home'; }
+  else if (a === 'askwipe') { U.confirmWipe = true; render(false); return; }
+  else if (a === 'nowipe') { U.confirmWipe = false; render(false); return; }
+  else if (a === 'wipe') { try { localStorage.removeItem(KEY); } catch (e) {} D = migrate(fresh()); D.last = new Date().toISOString(); save(); U = {view: 'home', wu: {qi: 0, a: [null, null, null]}, dr: null, prev: null, msg: '', restore: null, confirmWipe: false, back: 'home'}; }
+  if (STAY.indexOf(a) >= 0) { const y = window.scrollY; render(false); window.scrollTo(0, y); return; }
+  render(true);
+}
+const STAY = ['dg', 'asktoggle', 'askadd', 'askdel', 'dladd', 'dldel', 'unshelf', 'later', 'stay'];
+
+main.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset.v); });
+main.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.memo) { const id = t.dataset.memo; D.dg[id] = Object.assign({s: 'u'}, D.dg[id] || {}, {memo: t.value.trim().slice(0, 40)}); save(); }
+  else if (t.dataset.consult) { D.consult[t.dataset.consult] = t.value.trim().slice(0, 40); save(); }
+  else if (t.dataset.set) { D.set[t.dataset.set] = Number(t.value); save(); }
+  else if (t.id === 'fileIn' && t.files && t.files[0]) {
+    const f = t.files[0];
+    if (f.size > 500000) { U.msg = 'ファイルが大きすぎます。'; render(false); return; }
+    f.text().then(txt => {
+      try {
+        const obj = JSON.parse(txt);
+        if (!obj || typeof obj !== 'object' || obj.v !== 2 || typeof obj.days !== 'object') throw new Error('bad');
+        D = migrate(obj); D.last = new Date().toISOString(); save(); U.msg = 'ファイルから戻しました。'; U.view = 'home'; render(true);
+      } catch (err) { U.msg = 'このファイルからは戻せませんでした。'; render(false); }
+    });
+  }
+});
+$('#menuBtn').addEventListener('click', () => go('menu'));
+$('#backBtn').addEventListener('click', () => { go(U.view === 'menu' ? 'home' : (U.back === 'menu' ? 'menu' : 'home')); });
+$('#shelfBtn').addEventListener('click', () => go('shelf'));
+$('#stop').addEventListener('click', () => {
+  if (U.view === 'stop' || U.view === 'away' || U.view === 'drain') { U.view = 'away'; render(true); return; }
+  U.stopDg = currentDg();
+  U.prev = snapshot();
+  U.view = 'stop';
+  render(true);
+});
+
+/* ---------- はじまり ---------- */
+(async () => {
+  if (location.hash.indexOf('#s=') === 0) {
+    try { U.restore = await unpackCode(location.hash); U.view = 'restore'; }
+    catch (e) { try { history.replaceState(null, '', baseURL()); } catch (e2) {} }
+  }
+  render(false);
+})();
+}
+</script>
+</body>
+</html>
